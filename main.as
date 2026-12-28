@@ -119,6 +119,7 @@ void RefreshAutoCodecs(float dt)
 {
     sinceAsked += dt;
     if (sinceLaunch < 3.0f) sinceLaunch += dt;
+    if (sinceFrozen < 5.0f) sinceFrozen += dt;
     if (fps.slider.dragging || fps.input.focused || reFpsSlider.slider.dragging || bitrate.slider.dragging
         || bitrate.input.focused || buffer.slider.dragging || buffer.input.focused)
         return;
@@ -319,6 +320,7 @@ void Update(float dt)
     }
 
     TakeLoweredFpsAndSize();
+    TakeFrozenEncoder();
     TakeMoveAnswer();
 
     // The game's own info (resolution, frame rate ceiling) needs a moment to settle before the recorder may start at

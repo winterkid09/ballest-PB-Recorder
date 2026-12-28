@@ -19,6 +19,9 @@ Needs the next beta of the plugin manager.
 ### Fixed
 
 - After the recorder lowered its frame rate or resolution it prepared twice, and could miss the next run.
+- A video encoder that makes the recorder freeze twice in one game session is replaced by the one **Auto** would choose
+  without it, and the log says so. With **Auto** on, that lasts until the game restarts; an encoder chosen by hand is changed
+  for good.
 
 ## [1.0.1] - beta 2
 

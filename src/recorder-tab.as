@@ -342,18 +342,54 @@ bool AutoWantsPyrowave()
     return RecordingGiB(megabits, expectedLength) * (pyrowave ? 1.0 : kLongMapRoom) <= usableGiB;
 }
 
+// The encoders that froze twice since the game started; only the player still picks them.
+array<string> frozenEncoders;
+float sinceFrozen = 1000;
+
+bool EncoderWorks(const string &in key)
+{
+    return frozenEncoders.find(key) < 0 && Recording::HardwareEncoderSupported(width, height, fps.value, key);
+}
+
 // Auto's choice: PyroWave when there is memory for it and it works here (Vulkan, its library and the graphics card), else
 // the first of AV1, H.265, H.264 (in that order) whose hardware encoder actually works at the chosen picture and rate. Falls back to H.264 (erroring clearly on Enable) if none does. The host tries the
 // card in the background, so its first answer for a new picture or rate is provisional: see RefreshAutoCodecs.
 int AutoEncoderIndex()
 {
-    if (AutoWantsPyrowave() && Recording::HardwareEncoderSupported(width, height, fps.value, "pyrowave"))
+    if (AutoWantsPyrowave() && EncoderWorks("pyrowave"))
         return kEncoderKeys.find("pyrowave");
     const array<string> order = {"av1", "h265", "h264"};
     for (uint i = 0; i < order.length(); i++)
-        if (Recording::HardwareEncoderSupported(width, height, fps.value, order[i]))
+        if (EncoderWorks(order[i]))
             return kEncoderKeys.find(order[i]);
-    return kEncoderKeys.find("h264");
+    return frozenEncoders.find("h264") < 0 ? kEncoderKeys.find("h264") : encoder;
+}
+
+// The recorder was started again because the same encoder froze for the second time: another one records from now on, what
+// Auto would choose without it. With Auto on that is until the game restarts; an encoder chosen by hand is replaced for
+// good, shown here and stored. The first answer about an encoder is provisional, so the choice is looked at again for a
+// few seconds, with Auto off too.
+void TakeFrozenEncoder()
+{
+    string key;
+    if (!Recording::FrozenEncoder(key)) return;
+    if (frozenEncoders.find(key) < 0) frozenEncoders.insertLast(key);
+    if (kEncoderKeys[encoder] != key) return;       // another one is chosen already
+    const int at = AutoEncoderIndex();
+    if (at == encoder)
+    {
+        Log::Warn(kEncoderNames[encoder] + " keeps freezing, but no other video encoder works here");
+        return;
+    }
+    Log::Warn(kEncoderNames[encoder] + " keeps freezing: recording with " + kEncoderNames[at] + " from now on");
+    sinceFrozen = 0;
+    encoder = at;
+    encoderBox.selected = encoder;
+    ApplyEncoder();
+    UpdateBitrateRange();
+    Save();
+    Changed();
+    sendNow = true;
 }
 
 // True when it picked another encoder. PyroWave from the last session is kept for the first seconds: the host says no
@@ -364,6 +400,7 @@ float sinceLaunch = 0;
 string AutoEncoderReason()
 {
     if (!ReencodeAfterRun) return "Re-encode after run is off";
+    if (AutoWantsPyrowave() && frozenEncoders.find("pyrowave") >= 0) return "PyroWave kept freezing";
     if (AutoWantsPyrowave() && !Recording::HardwareEncoderSupported(width, height, fps.value, "pyrowave"))
         return "PyroWave did not start here, or is still being tried";
     if (usableGiB < 0) return "";
@@ -375,7 +412,7 @@ string AutoEncoderReason()
 
 bool RefreshAutoEncoder()
 {
-    if (!autoEncoder.on) return false;
+    if (!autoEncoder.on && sinceFrozen >= 5.0f) return false;
     int at = AutoEncoderIndex();
     if (at == encoder || (pyrowave && sinceLaunch < 3.0f)) return false;
     const string reason = AutoEncoderReason();
@@ -619,6 +656,7 @@ void UpdateRecorderTab(float dt)
     if (did == kPicked)
     {
         encoder = Clamp(encoderBox.selected, 0, int(kEncoderKeys.length()) - 1);
+        sinceFrozen = 1000;
         ApplyEncoder();
     }
     else if (did == kAutoClicked && autoEncoder.on)
