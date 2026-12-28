@@ -456,6 +456,7 @@ void OnSettingsChanged()
     folder = resolved != "" ? resolved : Recording::DefaultFolder();
     if (memoryInfo !is null) ShowMemoryTooltip();
     Recording::SetIntro(MapIntro);
+    Recording::ShowStatusDuringGameplay(ShowStatusDuringGameplay);
     Recording::SetSingleFolder(SingleFolderMode);
     if (SingleFolderMode != singleFolderSeen) AskToMove();
     // Tells the re-encodes already queued or running what to do during runs, with the recorder off too. The first

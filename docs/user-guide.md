@@ -24,9 +24,10 @@ plugin's page in the plugin manager's settings (footer, **plugins**, then the co
 lasts until the next launch.
 
 **Moving things**: drag the menu by the two lines along its top; the chevron beside them shrinks it to that strip and back.
-The recorder's status (its icon and "ready", "recording" and so on) shows while the cursor is on screen, such as in the pause
-menu, and can be dragged too. It is hidden while you play, because a window over the game delays every frame of it. Both
+The recorder's status (its icon and "ready", "recording" and so on) can be dragged too, while the cursor is on screen. Both
 stay where you leave them. **reset** beside **window position** on this plugin's page in the plugin manager puts both back.
+Under it, turn off **Show recorder status during gameplay** to see the status only while the cursor is on screen, such as in
+the pause menu.
 
 ## Recorder tab
 

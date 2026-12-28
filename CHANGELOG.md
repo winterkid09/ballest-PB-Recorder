@@ -5,11 +5,16 @@ versions follow [semantic versioning](https://semver.org).
 
 ## [Unreleased]
 
+Needs the next beta of the plugin manager.
+
+### Added
+
+- **Show recorder status during gameplay**, at the top of the plugin's settings (on by default). Off: the recorder's icon and
+  status show only while the cursor is on screen, such as in the pause menu.
+
 ### Changed
 
 - **Auto** never records at more than 120 fps. A higher **Frame rate** can still be set by hand.
-- The recorder's status icon is hidden while you play and shows in the menus and the pause menu. On top of the game it
-  delayed every frame by one to two frames. Needs the next beta of the plugin manager.
 
 ### Fixed
 

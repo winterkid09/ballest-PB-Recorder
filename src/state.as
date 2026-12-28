@@ -65,6 +65,9 @@ int settingsView = -1, reencodeView = -1, historyView = -1, againView = -1, debu
 const string kDefaultOutputFolder = "%USERPROFILE%\\Videos\\Ballest";
 
 // Shown on this plugin's own page of the host's Plugin Manager settings (cog icon), not in this window.
+// The first setting, so that it is listed right under the page's own "window position" row.
+[Setting name="Show recorder status during gameplay" description="Shows the recorder's icon and status over the game while you play. Off: only while the cursor is on screen, such as in the pause menu."]
+bool ShowStatusDuringGameplay = true;
 [Setting name="Output folder" description="Where recordings (and re-encodes) are saved."]
 string OutputFolder = kDefaultOutputFolder;
 [Setting name="Single folder mode" description="Saves every file directly in the output folder, instead of in a folder for each map. Asks whether to move the files that are already there."]
