@@ -24,7 +24,8 @@ plugin's page in the plugin manager's settings (footer, **plugins**, then the co
 lasts until the next launch.
 
 **Moving things**: drag the menu by the two lines along its top; the chevron beside them shrinks it to that strip and back.
-The recorder's status (its icon and "ready", "recording" and so on) can be dragged too, while the cursor is on screen. Both
+The recorder's status (its icon and "ready", "recording" and so on) shows while the cursor is on screen, such as in the pause
+menu, and can be dragged too. It is hidden while you play, because a window over the game delays every frame of it. Both
 stay where you leave them. **reset** beside **window position** on this plugin's page in the plugin manager puts both back.
 
 ## Recorder tab
@@ -63,7 +64,7 @@ PyroWave recording of that length would not fit in memory, an Auto **Video Encod
 With PyroWave picked by hand (and an Auto bitrate), an Auto **Frame rate** goes down to 60 first, then an Auto
 **Resolution** to 900p or 720p. Both go back up on a shorter map, and a setting that is not on Auto is never touched.
 
-**Drive space**: the recorder's status shows "warning" during a run when twice the recording's expected size would fill the
+**Drive space**: the recorder's status turns to "warning" when twice the recording's expected size would fill the
 drive of the output folder; the log says how much is free and how much the recording may take.
 
 ### PyroWave
@@ -277,7 +278,7 @@ An empty or relative output path (the **Output folder** setting) is resolved ben
 
 ## When something goes wrong
 
-The recorder icon at the bottom left of the screen turns **blocked** (red) when the attempt in progress is not being recorded (for
+The recorder icon at the bottom left of the screen, shown while the cursor is (pause to see it), turns **blocked** (red) when the attempt in progress is not being recorded (for
 example when the recorder cannot keep up and drops to a lower resolution, or is still preparing), until the next
 attempt begins. It turns **degraded** (yellow) when an attempt is recorded but not cleanly: a quarter or more of
 its frames were dropped or late, so the video is less smooth and the audio glitches. When that goes on for about

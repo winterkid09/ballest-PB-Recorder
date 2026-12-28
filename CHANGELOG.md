@@ -8,6 +8,8 @@ versions follow [semantic versioning](https://semver.org).
 ### Changed
 
 - **Auto** never records at more than 120 fps. A higher **Frame rate** can still be set by hand.
+- The recorder's status icon is hidden while you play and shows in the menus and the pause menu. On top of the game it
+  delayed every frame by one to two frames. Needs the next beta of the plugin manager.
 
 ### Fixed
 
