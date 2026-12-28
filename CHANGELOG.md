@@ -3,6 +3,16 @@
 What changes for players, newest first. The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the
 versions follow [semantic versioning](https://semver.org).
 
+## [Unreleased]
+
+### Changed
+
+- **Auto** never records at more than 120 fps. A higher **Frame rate** can still be set by hand.
+
+### Fixed
+
+- After the recorder lowered its frame rate or resolution it prepared twice, and could miss the next run.
+
 ## [1.0.1] - beta 2
 
 Needs beta 2 of the plugin manager, which the game offers first.

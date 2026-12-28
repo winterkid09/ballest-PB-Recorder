@@ -21,6 +21,7 @@ const int kMaxWidth = 7680;
 const int kMaxHeight = 4320;
 const int kMinFps = 30;
 const int kMaxFps = 600;
+const int kAutoMaxFps = 120;        // Auto records at no more than this; a higher rate is only ever picked by hand
 // The recorder's own fallback ladder when it cannot keep up: frame rate first (down to 60), then resolution (see
 // Recording::LoweredFps/LoweredSize); listed here only so the Frame rate (i) can explain it.
 const array<int> kFpsLadder = {600, 480, 360, 300, 240, 200, 120, 90, 60};

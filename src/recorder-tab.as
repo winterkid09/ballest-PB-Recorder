@@ -85,6 +85,12 @@ void UpdateFpsCeiling()
     fpsCeilingSource = 0;
 }
 
+// What Auto records at when nothing holds it lower: the game's ceiling, up to kAutoMaxFps. Only for a known ceiling.
+int AutoFps()
+{
+    return Clamp(fpsCeiling, kMinFps, kAutoMaxFps);
+}
+
 // Where the chosen size is in the preset list, or -1.
 int PresetIndex()
 {
@@ -131,7 +137,7 @@ string LongMapNote()
 // True when they changed.
 bool RefreshLongMap()
 {
-    int top = fpsCeilingSource != 0 ? Clamp(fpsCeiling, kMinFps, kMaxFps) : fps.value;
+    int top = fpsCeilingSource != 0 ? AutoFps() : fps.value;
     int baseW = width, baseH = height;
     if (autoRes.on) AutoSize(baseW, baseH);
     array<int> rates = {autoFps.on ? top : fps.value};
@@ -221,13 +227,13 @@ string lastFpsTooltip;
 // Frame rate (i): explains which of the two rules Auto is using right now, or that neither could be determined.
 string FpsTooltip()
 {
-    string basis = fpsCeilingSource == 1 ? ("Using the game's Frame Rate Limit of " + fpsCeiling + " fps.")
-                 : fpsCeilingSource == 2 ? ("Using the monitor refresh rate of " + fpsCeiling + " Hz.")
+    string basis = fpsCeilingSource == 1 ? ("Auto uses the game's Frame Rate Limit of " + fpsCeiling + " fps, at most " + kAutoMaxFps + ".")
+                 : fpsCeilingSource == 2 ? ("Auto uses the monitor refresh rate of " + fpsCeiling + " Hz, at most " + kAutoMaxFps + ".")
                  : "The game's Frame Rate Limit and the monitor's refresh rate could not be determined.";
     string ladder = "" + kFpsLadder[0];
     for (uint i = 1; i < kFpsLadder.length(); i++) ladder += " > " + kFpsLadder[i];
-    return "30 to 600 fps; the video is constant frame rate, so a slow game repeats frames. " + basis
-        + " When the recorder cannot keep up it steps down " + ladder + ", then the resolution."
+    return "30 to 600 fps; a slow game repeats frames. " + basis
+        + " When the recorder cannot keep up it goes down to one it manages of " + ladder + ", then the resolution."
         + (longMapFps > 0 ? LongMapNote() : "");
 }
 
@@ -244,7 +250,7 @@ void RefreshFpsCeiling()
     {
         if (fpsCeilingSource != 0)
         {
-            int target = longMapFps > 0 && longMapFps < top ? longMapFps : top;     // (a long map holds it lower)
+            int target = longMapFps > 0 && longMapFps < AutoFps() ? longMapFps : AutoFps();     // (a long map holds it lower)
             if (fps.value != target) fps.Set(target);
         }
         else
@@ -460,8 +466,10 @@ void UpdateBitrateRange()
 
 // The recorder lowered the selected frame rate or resolution because it could not keep up: the new value becomes the
 // setting, shown here and stored (Auto is unchecked, same as any other manual-feeling override, so it does not
-// immediately raise it straight back up); settings are sent back on the next Changed() delay. Never raised again by
-// itself.
+// immediately raise it straight back up). The bitrate that goes with it is sent at once, while the recorder is still
+// making the capture again: later, it would have to prepare a second time and could miss the next run. Never raised again
+// by itself.
+bool sendNow = false;
 void TakeLoweredFpsAndSize()
 {
     int newFps = 0;
@@ -472,6 +480,7 @@ void TakeLoweredFpsAndSize()
         RefreshAutoBitrate();
         Save();
         Changed();
+        sendNow = true;
     }
     int w = 0, h = 0;
     if (Recording::LoweredSize(w, h))
@@ -483,6 +492,7 @@ void TakeLoweredFpsAndSize()
         RefreshAutoBitrate();
         Save();
         Changed();
+        sendNow = true;
     }
 }
 

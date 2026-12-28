@@ -380,11 +380,12 @@ void Update(float dt)
             || buffer.slider.dragging || maxMb.slider.dragging || reFpsSlider.slider.dragging
             || minVmaf.slider.dragging || fps.input.focused || bitrate.input.focused || buffer.input.focused
             || maxMb.input.focused || EditingSections();
-        if (sinceChange >= kApplyDelay && !editing)
+        if ((sinceChange >= kApplyDelay || sendNow) && !editing)
         {
             dirty = false;
             Save();
             SendKeepSizes();
+            sendNow = false;
             if (state != "off") Start();
         }
     }
