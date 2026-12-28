@@ -11,9 +11,15 @@ Needs the next beta of the plugin manager.
 
 - **Show recorder status during gameplay**, at the top of the plugin's settings (on by default). Off: the recorder's icon and
   status show only while the cursor is on screen, such as in the pause menu.
+- **Debug** shows the **Last warning** and **Last error** with the time each was logged. A click on one goes to that line in the
+  log.
 
 ### Changed
 
+- The log under **Debug** can show the recorder or the re-encoder by itself. Warnings are yellow and errors red, and **Last
+  error** is now called **Current error**.
+- The log says much more: what each attempt is recorded with and is discarded for, how each recording and re-encode ended, and
+  when a finished run was not recorded, why not.
 - **Auto** never records at more than 120 fps. A higher **Frame rate** can still be set by hand.
 
 ### Fixed

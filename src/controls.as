@@ -503,12 +503,12 @@ class BottomRow
         if (problem == "warning")
         {
             debug.SetBackground(0.0529f, 0.0469f, 0.0248f, 1);
-            debug.SetTextColor(0.8308f, 0.5972f, 0.0931f, 1);
+            debug.SetTextColor(kWarningR, kWarningG, kWarningB, 1);
         }
         else if (problem == "error")
         {
             debug.SetBackground(0.0644f, 0.0222f, 0.0291f, 1);
-            debug.SetTextColor(0.9473f, 0.0887f, 0.1356f, 1);
+            debug.SetTextColor(kErrorR, kErrorG, kErrorB, 1);
         }
         else
         {

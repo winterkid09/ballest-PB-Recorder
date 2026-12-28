@@ -423,6 +423,7 @@ void Update(float dt)
     if (open && shownView == historyView) UpdateHistory(dt);
     if (open && shownView == againView) UpdateAgainForm();
     if (open && shownView == debugView) UpdateDebugTab(dt);
+    ReadLog();
     UI::SetCursorVisible(open);
 }
 

@@ -257,7 +257,7 @@ void RefreshFpsCeiling()
         {
             autoFps.Set(false);
             if (fps.value != 60) fps.Set(60);
-            Log::Error("Auto frame rate could not determine the game's Frame Rate Limit or the monitor's refresh rate; set to 60 fps.");
+            Log::Warn("Auto frame rate could not determine the game's Frame Rate Limit or the monitor's refresh rate; set to 60 fps.");
         }
     }
     RefreshAutoBitrate();      // the ceiling's own SetRange/Set above can change fps.value even when not Auto

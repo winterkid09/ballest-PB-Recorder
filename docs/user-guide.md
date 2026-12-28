@@ -252,8 +252,12 @@ re-encode is running. When that takes a while, a small window says so.
 
 ## Debug
 
-**Debug**, at the bottom left of every tab, shows what the recorder is doing, the last error, the versions and the log, and opens
-the full log file. Its button is red while the recorder can't record or has lost the run under way, yellow when a run is recorded
+**Debug**, at the bottom left of every tab, shows what the recorder is doing, the current error, the versions and the log, and opens
+the full log file. **Last warning** and **Last error** say what last went wrong and when; click one to go to that line in the log.
+The dropdown shows the recorder's lines, the re-encoder's, both, all problems (also other plugins') or everything. Warnings are
+yellow and errors red.
+
+The **Debug** button is red while the recorder can't record or has lost the run under way, yellow when a run is recorded
 but not cleanly or something else went wrong since the last run began (a save that failed, for example), and grey otherwise. A run
 dropped by **Discard the recording early when** is neither.
 
@@ -285,7 +289,7 @@ attempt begins. It turns **degraded** (yellow) when an attempt is recorded but n
 its frames were dropped or late, so the video is less smooth and the audio glitches. When that goes on for about
 4 seconds, the run is still recorded to its end, and the next one gets a lower **Frame rate** that the computer managed (or,
 at 60 fps, a lower **Resolution**), which turns its **Auto** off. The **Video Encoder** is never changed for this. Both, and failed
-saves or re-encodes, are written to **Last error** under **Debug** and the host log.
+saves or re-encodes, are shown under **Debug** and written to the host log.
 A crash may leave an `.attempt-*` file.
 
 The chosen frame rate is not guaranteed: it depends on how fast the game draws, on the graphics card and processor having

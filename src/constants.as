@@ -8,6 +8,9 @@ const float kControlWidth = 220;
 const float kEntryWidth = 66;       // a number box
 const float kUnitWidth = 46;        // the unit after it ("Mbps"): a column of its own
 const string kFont = "/Game/UI/Fonts/CocogoosePro.CocogoosePro";
+// The colours of warnings and errors, #EBCB56 and #F95467 on screen.
+const float kWarningR = 0.8308f, kWarningG = 0.5972f, kWarningB = 0.0931f;
+const float kErrorR = 0.9473f, kErrorG = 0.0887f, kErrorB = 0.1356f;
 const float kArrowSize = 20;        // the arrow of a section's heading
 const float kGap = 8;               // between the pieces of a control
 const float kRowGap = 14;           // between the parts of a row (the plugin manager's own)
