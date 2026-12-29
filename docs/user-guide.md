@@ -5,6 +5,7 @@ Everything PB Recorder does, tab by tab. For installing it and a first recording
 - [Turning the recorder on](#turning-the-recorder-on)
 - [Recorder tab](#recorder-tab): [criteria](#output-criteria), [long maps](#long-maps-and-full-drives), [PyroWave](#pyrowave), [memory](#memory), [discarding sources](#discard-source-recording-when), [discarding a run early](#discard-the-recording-early-when)
 - [Re-encoder tab](#re-encoder-tab): [during a run](#re-encoding-during-a-run), [how the size is met](#how-the-file-size-is-met), [map intro](#map-intro)
+- [Input overlay in video](#input-overlay-in-video)
 - [History tab](#history-tab)
 - [Debug](#debug)
 - [Files](#files)
@@ -215,6 +216,13 @@ all in the game's own font. It fades into the recording from the first moment, p
 the timer starts, so it adds no time. Long names go on in further lines at the same size. A re-encode cut into parts has the
 card in front of the first. It is gathered as a map loads, so a run recorded while the setting was off, or by an earlier
 version, has no intro. A map without a preview picture gets a plain dark background, and the game's own tracks show no maker.
+
+## Input overlay in video
+
+**Input overlay in video** (this plugin's page in the plugin manager, off by default): recordings show the game's own input
+overlay, the dots for steering and jumping, while you have it turned off in the game's settings. It is only in the video, in
+the place where the game would show it. With the game's own overlay on, nothing is added, as the recording has that one. It is
+part of the recording, so it can't be taken out of a video afterwards or put into an older one.
 
 ## History tab
 

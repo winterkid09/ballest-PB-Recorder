@@ -11,6 +11,8 @@ Needs the next beta of the plugin manager.
 
 - **Show recorder status during gameplay**, at the top of the plugin's settings (on by default). Off: the recorder's icon and
   status show only while the cursor is on screen, such as in the pause menu.
+- **Input overlay in video**, in the plugin's settings (off by default): recordings show the game's input overlay while you
+  have it turned off on screen.
 - **Debug** shows the **Last warning** and **Last error** with the time each was logged. A click on one goes to that line in the
   log.
 
