@@ -5,7 +5,7 @@ Everything PB Recorder does, tab by tab. For installing it and a first recording
 - [Turning the recorder on](#turning-the-recorder-on)
 - [Recorder tab](#recorder-tab): [criteria](#output-criteria), [long maps](#long-maps-and-full-drives), [PyroWave](#pyrowave), [memory](#memory), [discarding sources](#discard-source-recording-when), [discarding a run early](#discard-the-recording-early-when)
 - [Re-encoder tab](#re-encoder-tab): [during a run](#re-encoding-during-a-run), [how the size is met](#how-the-file-size-is-met), [map intro](#map-intro)
-- [Input overlay in video](#input-overlay-in-video)
+- [Input overlay](#input-overlay)
 - [History tab](#history-tab)
 - [Debug](#debug)
 - [Files](#files)
@@ -217,12 +217,25 @@ the timer starts, so it adds no time. Long names go on in further lines at the s
 card in front of the first. It is gathered as a map loads, so a run recorded while the setting was off, or by an earlier
 version, has no intro. A map without a preview picture gets a plain dark background, and the game's own tracks show no maker.
 
-## Input overlay in video
+## Input overlay
 
-**Input overlay in video** (this plugin's page in the plugin manager, off by default): recordings show the game's own input
-overlay, the dots for steering and jumping, while you have it turned off in the game's settings. It is only in the video, in
-the place where the game would show it. With the game's own overlay on, nothing is added, as the recording has that one. It is
-part of the recording, so it can't be taken out of a video afterwards or put into an older one.
+Two settings on this plugin's page in the plugin manager, both off by default, say where the game's own input overlay shows,
+the dots for steering and jumping:
+
+| Show input overlay during gameplay | Show input overlay in recordings | |
+| --- | --- | --- |
+| On | On | On your screen and in recordings |
+| On | Off | Only on your screen |
+| Off | On | Only in recordings |
+| Off | Off | The game's own setting decides, as without PB Recorder |
+
+With only one of them on, the game's own overlay is hidden while you play if you have it on, as it would be in both places.
+The game's setting itself is never changed: its overlay is back when both are off, or when PB Recorder is turned off or removed.
+
+The overlay is where the game would show it, and can't be moved. In a recording it is part of the picture, so it can't be
+taken out of a video afterwards or put into an older one. On your screen it works with the recorder off too. It is a small
+window over the game there, like the recorder's status, unless both settings and the game's own overlay are on. Such a window
+can add a few milliseconds until a picture is on screen, so turn it off if the game feels slower to react.
 
 ## History tab
 
@@ -246,7 +259,8 @@ It is kept across game starts, for the last 200 recordings.
   **Add to queue** instead of **Start re-encode** while another one is under way: the new one waits its turn. The source is
   kept, unless an earlier re-encode still waiting was set to delete it: it is deleted after the last one.
 - **Save source to disk** is there for a source that is only in memory (**Prefer re-encoding from memory buffer**).
-  Once it is saved the game can be closed, and the re-encode is done at the next start.
+  Once it is saved the game can be closed, and the re-encode is done at the next start. The saved source is kept, whatever
+  **Discard source recording when** says, until you delete it here.
 - Each **re-encode** is queued, in progress (with how far it is), paused until the run ends, finished or failed (with the
   reason, and **Try again** while the source is there).
 

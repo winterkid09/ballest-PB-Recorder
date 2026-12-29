@@ -11,8 +11,9 @@ Needs the next beta of the plugin manager.
 
 - **Show recorder status during gameplay**, at the top of the plugin's settings (on by default). Off: the recorder's icon and
   status show only while the cursor is on screen, such as in the pause menu.
-- **Input overlay in video**, in the plugin's settings (off by default): recordings show the game's input overlay while you
-  have it turned off on screen.
+- **Show input overlay during gameplay** and **Show input overlay in recordings**, in the plugin's settings (both off by
+  default): the game's input overlay on your screen, in the recordings, or in both. With only one of them on, the game's own
+  overlay is hidden while you play if you have it on. The game's setting is never changed.
 - **Debug** shows the **Last warning** and **Last error** with the time each was logged. A click on one goes to that line in the
   log.
 
@@ -26,6 +27,8 @@ Needs the next beta of the plugin manager.
 
 ### Fixed
 
+- A source recording you saved with **Save source to disk** was still deleted when its re-encode finished, or the re-encode was
+  marked failed because it couldn't be. It is now kept.
 - After the recorder lowered its frame rate or resolution it prepared twice, and could miss the next run.
 - A video encoder that makes the recorder freeze twice in one game session is replaced by the one **Auto** would choose
   without it, and the log says so. With **Auto** on, that lasts until the game restarts; an encoder chosen by hand is changed
