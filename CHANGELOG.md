@@ -12,8 +12,10 @@ Needs beta 4 of the plugin manager, which the game offers first.
 - **History** has one card for each map, with all of its runs. The best run is open, a click opens the others.
 - A map's card shows your place on its leaderboard, and **Improve** starts the map.
 - A search for your maps in **History**, which goes to the map's card.
-- **Slower run's source after a new PB**, in the plugin's settings: keep or delete the source of a slower run whose re-encode a
-  new PB cancels, or go by **Discard source recording when** (the default).
+- Page buttons and a page number to type at the top of **History**, which stay in the same place on every page.
+- **Cancel active re-encodes upon new PB**, in the plugin's settings (on by default).
+- **Also discard source when re-encode is cancelled**, in the plugin's settings (off by default): deletes the source of a re-encode
+  that a new PB or you cancel.
 - A lock beside every source and re-encode: a locked one can't be deleted or cancelled, and a new PB doesn't cancel it.
 - **Clip keybinding**, on the **Recorder** tab: a key or controller button that saves the run you are on, PB or not. Nothing discards
   that run any more, and its source recording is always kept. Clips have an icon of their own, a pair of scissors.

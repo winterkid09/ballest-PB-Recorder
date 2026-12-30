@@ -2,13 +2,14 @@
 // Every source recording and the re-encodes made from it, on one card for each map (map-cards.as). The host keeps the list
 // (Recording::History...) across game starts; the cards are built again only when it says something changed, and the
 // progress of a re-encode is written into its card as it goes.
+const float kHistoryWidth = 960;        // the page's: its widest rows fit in it, so it is the same on every page
 const uint kHistoryRows = 18;           // rows of text on a page, so the window never outgrows the screen
 const uint kHistoryReencodes = 3;       // the last re-encodes shown of one recording
 const float kHistoryTextWidth = 480;    // a problem's text wraps at it, so it doesn't make the window wider
 const float kHistoryPreviewWidth = 160, kHistoryPreviewHeight = 90;     // the title card, left of a card's rows
 const float kHistorySlideSeconds = 0.2;     // each of about 30 frames shown there while the mouse is over it
 const float kHistoryLabelWidth = 80;    // "Source:" and "Re-enc:", so what follows them lines up
-const uint kHistoryTitleLength = 48;    // characters of a map's name shown
+const uint kHistoryTitleLength = 40;    // characters of a map's name shown
 const float kHistoryIcon = 24, kHistoryTrash = 28;    // (as tall as the buttons beside it)
 const int kDoShowFile = 0, kDoSaveSource = 1, kDoAgain = 2, kDoRetry = 4, kDoOlder = 5, kDoNewer = 6;
 const int kDoAskDelete = 7, kDoDeleteSource = 8, kDoDeleteReencode = 9, kDoKeep = 10, kDoSwitch = 11, kDoCancel = 12, kDoPause = 13;
@@ -32,9 +33,6 @@ class HistoryPicture
 array<HistoryButton@> historyButtons;
 array<HistoryProgress@> historyProgress;    // the re-encodes on the page that are not done
 array<HistoryPicture@> historyPictures;     // the cards on the page whose slideshow isn't there yet
-uint historyStart = 0;                      // where the page starts in the list of maps
-uint historyNext = 0;                       // where the next one would
-bool historyBack = false;                   // the page before the one that starts there is wanted
 uint historyVersion = 0;
 int historyBottom = -1;                     // its row in bottomRows, the last there
 float sinceProgress = 0;
@@ -259,7 +257,7 @@ bool StillNeeded(const array<uint>@ reencodes)
     return false;
 }
 
-// A square button with a picture: "folder", "trash", "plus", "lock", "search", "play", "pause", "up" or "down".
+// A square button with a picture: "folder", "trash", "plus", "lock", "play" or "pause", or a picture's path.
 void AddHistoryIcon(const string &in icon, const string &in tooltip, int action, uint id, bool enabled = true)
 {
     HistoryButton entry;
@@ -294,6 +292,12 @@ void AddQuestion(uint id, const string &in question, const string &in yes, int a
 void AddDeleteQuestion(uint id, const string &in what, int action)
 {
     AddQuestion(id, "Delete this " + what + " for good?", "Delete", action);
+}
+
+string CancelQuestion(bool progress, bool discards)
+{
+    if (!discards) return "Cancel this re-encode? Progress will be lost.";
+    return progress ? "Cancel this re-encode? Progress and source will be lost." : "Cancel this re-encode? Its source is deleted too.";
 }
 
 // The re-encodes a card shows: every one with a file or still to be made, and of the others only as many of the latest as
@@ -363,8 +367,8 @@ void AddRunRows(Source@ source, const array<uint>@ reencodes)
     int dropped = 0, frames = 0;
     Recording::HistoryDropped(source.id, dropped, frames);
     AddHistoryRow(source.state == "disk" ? source.id : 0, "Source:", source.Details(), source.megabytes, 1, source.state,
-                  SourceStateText(source.state), DroppedText(dropped, frames), dropped * 50 > frames);
-    if (source.state == "memory") AddHistoryButton("Save source to disk", kDoSaveSource, source.id);
+                  source.state == "memory" && dropped > 0 ? "" : SourceStateText(source.state), DroppedText(dropped, frames), dropped * 50 > frames);
+    if (source.state == "memory") AddHistoryButton("Save to disk", kDoSaveSource, source.id);
     const bool sourceLocked = (source.Available() || source.state == "saving") && AddLock(source.id, sourceName);
     if (source.state == "disk") AddDeleteButton(source.id, sourceName, StillNeeded(reencodes), sourceLocked);
     controls.NewRow();
@@ -399,14 +403,15 @@ void AddRunRows(Source@ source, const array<uint>@ reencodes)
             AddHistoryIcon("plus", plusTooltip, kDoAgain, source.id);
             again = false;
         }
+        const bool discards = waits && Recording::CancelDiscardsSource(shown[i]);
         const bool locked = (there || waits || runs) && AddLock(shown[i], reencodeName);
         if (there) AddDeleteButton(shown[i], reencodeName, false, locked);
         // (Nothing is lost by cancelling one that hasn't begun.)
-        else if (waits) AddHistoryIcon("trash", locked ? "Unlock this re-encode to cancel it" : "Cancel this re-encode", stopped ? kDoAskDelete : kDoCancel,
+        else if (waits) AddHistoryIcon("trash", locked ? "Unlock this re-encode to cancel it" : "Cancel this re-encode", stopped || discards ? kDoAskDelete : kDoCancel,
                                        shown[i], !locked);
         else if (runs) AddHistoryIcon("trash", "Pause this re-encode to cancel it", kDoAskDelete, shown[i], false);
         controls.NewRow();
-        if (stopped) AddQuestion(shown[i], "Cancel this re-encode? Progress will be lost.", "Cancel it", kDoCancel);
+        if (stopped || discards) AddQuestion(shown[i], CancelQuestion(stopped, discards), "Cancel it", kDoCancel);
         if (there) AddDeleteQuestion(shown[i], reencodeName, kDoDeleteReencode);
         if (problem.length() > 0 && problem != source.error) AddProblem(problem);
     }
@@ -468,23 +473,25 @@ void UpdateHistory(float dt)
     else if (action == kDoCancel) Recording::CancelReencode(id, historyError);
     else if (action == kDoPause) Recording::PauseReencode(id, historyError);
     else if (action == kDoDeleteReencode) Recording::DeleteReencode(id, historyError);
-    else if (action == kDoOlder) historyStart = historyNext;
-    else if (action == kDoNewer) historyBack = true;
+    else if (action == kDoOlder) historyPage++;
+    else if (action == kDoNewer) historyPage = historyPage > 0 ? historyPage - 1 : 0;
     else if (action == kDoToggleRun) ToggleRun(id);
-    else if (action == kDoMoreRuns || action == kDoNewerRuns || action == kDoFewerRuns) TurnRuns(id, action);
+    else if (action == kDoToggleBest) ToggleBest(id);
+    else if (action == kDoOlderRuns || action == kDoNewerRuns) TurnRuns(id, action == kDoOlderRuns);
     else if (action == kDoLock) Recording::LockHistory(id, !Recording::HistoryLocked(id));
     else if (action == kDoImprove) Improve(id);
-    else if (action == kDoSearch)
-    {
-        OpenSearch();
-        return;
-    }
     else if (action == kDoAgain && OpenAgainForm(id)) return;
-    if (action >= 0 || Recording::HistoryVersion() != historyVersion)
+    const bool typing = searchBox !is null && searchBox.focused;
+    // (not under the maps found: that would take what is typed away)
+    const bool turned = TurnToTyped();
+    if (turned) mapFound = 0;
+    if (action >= 0 || turned || Recording::HistoryVersion() != historyVersion && !Searching() && !pageTyping)
     {
         BuildHistory();
+        if (typing && searchBox !is null) searchBox.Focus();
         return;
     }
+    UpdateSearch();
     sinceProgress += dt;
     if (sinceProgress < 0.5f) return;
     sinceProgress = 0;

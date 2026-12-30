@@ -91,7 +91,8 @@ then the cog):
 | Re-encoder behavior during gameplay | Pause re-encoder | Or **Slow down re-encoder**, which goes on during runs |
 | Prefer re-encoding from memory buffer | On | Doesn't write a source to disk if it would be deleted anyway |
 | Map intro | On | The card in front of each re-encode |
-| Slower run's source after a new PB | Use discard setting | What happens to a slower run's source when a new PB cancels its re-encode. Or **Always keep** or **Always delete** |
+| Cancel active re-encodes upon new PB | On | A new PB cancels the unfinished re-encodes of your slower runs on that map |
+| Also discard source when re-encode is cancelled | Off | Deletes the source of a re-encode that a new PB or you cancel |
 | Input overlay behavior | Use game setting | Or **Show only during gameplay**, which can add a little display delay, or **Show only in recordings** |
 
 The plugin reads no environment variables. The ones for building and testing are in [CONTRIBUTING.md](CONTRIBUTING.md).

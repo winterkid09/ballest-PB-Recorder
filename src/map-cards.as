@@ -1,16 +1,15 @@
 // The History tab's cards: one for each map with recordings, the one raced last first. The run with the best time is open, with
 // its source and re-encodes; the others are one row each, which a click opens. history-tab.as makes the rows of an open run.
-const uint kMapRuns = 3;                // the runs shown under the best one before "more" is clicked
+const uint kMapRuns = 3;                // the other runs shown at a time under the best one
 const uint kSearchResults = 12;
-const float kSearchWidth = 420;
-const int kDoToggleRun = 20, kDoMoreRuns = 21, kDoNewerRuns = 22, kDoFewerRuns = 23, kDoImprove = 24, kDoLock = 25, kDoSearch = 26;
+const float kNavWidth = 52;             // a page number, and what follows it
+const int kDoToggleRun = 20, kDoOlderRuns = 21, kDoNewerRuns = 22, kDoImprove = 24, kDoLock = 25, kDoToggleBest = 26;
 
-// What the player did to a map's card, until the game closes. `run` is any run on the map.
+// Where the player is in a map's other runs, until the game closes. `run` is any run on the map.
 class MapView
 {
     uint run = 0;
-    bool all = false;                   // as many runs as fit, not only kMapRuns
-    array<uint> starts = {1};           // where each page of the runs under the best one up to this one starts
+    uint first = 1;
 }
 class MapSpot
 {
@@ -18,17 +17,28 @@ class MapSpot
     uint run;
 }
 array<MapView@> mapViews;
-array<uint> runsToggled;                // opened, or closed for the best run
+uint runOpened = 0;                     // the one opened beside the best runs. Opening another closes it, so the page stays on the screen
+array<uint> runsClosed;                 // best runs the player closed
+array<uint> pageStarts;                 // where each page starts in the list of maps
+uint pagesVersion = 0;                  // the history's version they are for
+uint historyPage = 0;                   // the page shown, from 0
+UI::TextInput@ pageBox;
+bool pageTyping = false;
 array<MapSpot@> mapSpots;               // the places on the leaderboard on the page
 uint mapFound = 0;                      // a run on the map the search jumped to: its card has a frame
 bool mapStarting = false;               // the last "Improve" isn't in its map yet
 
+class SearchResult
+{
+    UI::Button@ button;
+    int fold;
+}
 UI::TextInput@ searchBox;
-UI::Button@ searchBack;
 UI::Text@ searchNote;
-array<UI::Button@> searchButtons;
-array<uint> searchFound;                // the map (one of its runs) behind each button
-string searchShown = "\x01";            // what was last looked for
+int searchNoteFold = -1, cardsFold = -1;        // the rows under the results, and everything else on the page
+array<SearchResult@> searchResults;
+array<uint> searchFound;                // the map (one of its runs) behind each result
+string searchShown;                     // what was last looked for
 
 // A run on a map's card.
 class CardRun
@@ -36,7 +46,6 @@ class CardRun
     Source source;
     array<uint>@ reencodes;
     bool open = false;
-    uint rows = 1;
 }
 
 // A map's card as it is to be shown.
@@ -44,52 +53,71 @@ class MapCard
 {
     array<uint>@ runs;                  // all on the map, the best first and then newest first
     array<CardRun@> shown;
-    MapView@ view;                      // null: as it always starts
-    uint next = 1;                      // the first run after those shown
-    uint rows = 0;
+    uint first = 1;                     // the first of the other runs shown
 
     void Add(uint run, bool best)
     {
         CardRun entry;
         if (!entry.source.Read(run)) return;
-        entry.open = best != (runsToggled.find(run) >= 0);
-        if (entry.open)
-        {
-            @entry.reencodes = Recording::HistoryReencodes(run);
-            entry.rows += HistoryRows(entry.source, entry.reencodes);
-        }
-        rows += entry.rows;
+        entry.open = best ? runsClosed.find(run) < 0 : runOpened == run;
+        if (entry.open) @entry.reencodes = Recording::HistoryReencodes(run);
         shown.insertLast(entry);
     }
 
     void Read(uint map)
     {
         @runs = Recording::HistoryRuns(map);
-        rows = 1;
         if (runs.length() == 0) return;
-        @view = ViewOf(runs);
         Add(runs[0], true);
-        uint most = kMapRuns;
-        if (view !is null)
+        MapView@ view = ViewOf(runs);
+        if (view !is null) first = view.first;
+        while (first > kMapRuns && first >= runs.length()) first -= kMapRuns;
+        for (uint i = first; i < first + kMapRuns && i < runs.length(); i++) Add(runs[i], false);
+    }
+}
+
+// The rows of a card as it is before the player opens or closes a run, so that this never moves a map to another page.
+uint CardRows(uint map)
+{
+    const array<uint>@ runs = Recording::HistoryRuns(map);
+    Source best;
+    if (runs.length() == 0 || !best.Read(runs[0])) return 0;
+    const uint others = runs.length() - 1;
+    const uint rows = 2 + HistoryRows(best, Recording::HistoryReencodes(best.id)) + (others > kMapRuns ? kMapRuns + 1 : others);
+    return rows < 3 ? 3 : rows;         // its picture
+}
+
+// Where each page starts, for cards of these heights: as many on a page as fit, and one at least.
+array<uint> PageStarts(const array<uint> &in rows)
+{
+    array<uint> starts = {0};
+    uint used = 0;
+    for (uint i = 0; i < rows.length(); i++)
+    {
+        if (used > 0 && used + rows[i] > kHistoryRows)
         {
-            while (view.starts.length() > 1 && view.starts[view.starts.length() - 1] >= runs.length()) view.starts.removeLast();
-            next = view.starts[view.starts.length() - 1];
-            if (view.all) most = runs.length();
+            starts.insertLast(i);
+            used = 0;
         }
-        for (uint i = 0; i < most && next < runs.length() && (i == 0 || rows + 1 < kHistoryRows); i++) Add(runs[next++], false);
-        if (HasMore() || HasNewer() || view !is null && view.all) rows++;
-        if (rows < 3) rows = 3;         // its picture
+        used += rows[i];
     }
+    return starts;
+}
 
-    bool HasMore()
-    {
-        return next < runs.length();
-    }
+void FindPages(const array<uint>@ maps, uint version)
+{
+    if (pagesVersion == version && version != 0) return;
+    array<uint> rows;
+    for (uint i = 0; i < maps.length(); i++) rows.insertLast(CardRows(maps[i]));
+    pageStarts = PageStarts(rows);
+    pagesVersion = version;
+}
 
-    bool HasNewer()
-    {
-        return view !is null && view.starts.length() > 1;
-    }
+uint PageOf(uint map)
+{
+    uint page = 0;
+    while (page + 1 < pageStarts.length() && pageStarts[page + 1] <= map) page++;
+    return page;
 }
 
 MapView@ ViewOf(const array<uint>@ runs)
@@ -159,16 +187,18 @@ void AddRunState(uint run)
     }
 }
 
-// A run: the arrow that opens or closes it, its time, the icon of what it achieved and when it was. Its files follow when open.
-void AddCardRun(CardRun@ run)
+// A run: its time, the icon of what it achieved, when it was, and at the right edge the chevron that opens or closes it. Its
+// files follow when open.
+void AddCardRun(CardRun@ run, bool best)
 {
-    AddHistoryIcon(run.open ? "up" : "down", run.open ? "Hide this run's files" : "Show this run's files", kDoToggleRun, run.source.id);
     UI::Text@ time = controls.AddText(RunTimeText(run.source), 15);
     if (HasMoreDigits(run.source.seconds)) time.SetTooltip(Recording::TimeText(run.source.seconds, true));
     AddRunIcon(run.source);
     controls.AddText(DateText(run.source.recorded), 13).SetColor(0.6f, 0.6f, 0.6f, 1.0f);
     controls.AddSpace(0);
     if (!run.open) AddRunState(run.source.id);
+    AddHistoryIcon(run.open ? "host:pm-chev.png" : "host:pm-chev-right.png", run.open ? "Hide this run's files" : "Show this run's files",
+                   best ? kDoToggleBest : kDoToggleRun, run.source.id);
     controls.NewRow();
     if (run.open) AddRunRows(run.source, run.reencodes);
 }
@@ -196,64 +226,52 @@ void AddMapCard(MapCard@ map)
     improve.enabled = known;
     improve.SetTooltip(known ? "Start this map" : "It isn't known yet which map this is. Enter it once.");
     controls.NewRow();
-    for (uint i = 0; i < map.shown.length(); i++) AddCardRun(map.shown[i]);
-    const bool all = map.view !is null && map.view.all;
-    if (map.HasMore() || map.HasNewer() || all)
+    AddCardRun(map.shown[0], true);
+    const uint others = map.runs.length() - 1;
+    if (others > kMapRuns)
     {
-        if (map.HasNewer()) AddHistoryButton("Newer runs", kDoNewerRuns, best.id);
-        const uint left = map.runs.length() - map.next;
-        if (left > 0) AddHistoryButton(all ? "Older runs" : "" + left + " more " + (left == 1 ? "run" : "runs"), kDoMoreRuns, best.id);
-        if (all) AddHistoryButton("Show fewer", kDoFewerRuns, best.id);
+        // (above the runs, so that it stays where it is when they change)
+        const uint last = map.first + kMapRuns - 1 < others ? map.first + kMapRuns - 1 : others;
+        controls.AddText("Other runs", 13).SetColor(0.6f, 0.6f, 0.6f, 1.0f);
+        controls.AddSpace(0);
+        AddHistoryIcon("host:pm-chev-left.png", "Newer runs", kDoNewerRuns, best.id, map.first > 1);
+        UI::Text@ which = controls.AddText("" + map.first + " to " + last + " of " + others, 13);
+        which.SetWidth(110);
+        which.SetAlign(1);
+        AddHistoryIcon("host:pm-chev-right.png", "Older runs", kDoOlderRuns, best.id, last < others);
         controls.NewRow();
     }
+    for (uint i = 1; i < map.shown.length(); i++) AddCardRun(map.shown[i], false);
     controls.EndCard();
-}
-
-// The first card of the page before the one that starts at `start`: as many as fit.
-uint PageBefore(const array<uint>@ maps, uint start)
-{
-    uint rows = 0;
-    while (start > 0)
-    {
-        MapCard map;
-        map.Read(maps[start - 1]);
-        rows += map.rows;
-        if (rows > kHistoryRows && rows > map.rows) break;
-        start--;
-    }
-    return start;
 }
 
 void ToggleRun(uint run)
 {
-    const int at = runsToggled.find(run);
-    if (at >= 0) runsToggled.removeAt(at);
-    else runsToggled.insertLast(run);
+    runOpened = runOpened == run ? 0 : run;
 }
 
-// The buttons under a card's runs.
-void TurnRuns(uint run, int action)
+void ToggleBest(uint run)
+{
+    const int at = runsClosed.find(run);
+    if (at >= 0) runsClosed.removeAt(at);
+    else runsClosed.insertLast(run);
+}
+
+// The chevrons over a card's other runs.
+void TurnRuns(uint run, bool older)
 {
     MapCard map;
     map.Read(run);
-    if (map.view is null)
+    MapView@ view = ViewOf(map.runs);
+    if (view is null)
     {
-        MapView view;
-        view.run = run;
-        mapViews.insertLast(view);
-        @map.view = view;
+        MapView made;
+        made.run = run;
+        mapViews.insertLast(made);
+        @view = made;
     }
-    if (action == kDoFewerRuns)
-    {
-        map.view.all = false;
-        map.view.starts = array<uint> = {1};
-    }
-    else if (action == kDoNewerRuns)
-    {
-        if (map.view.starts.length() > 1) map.view.starts.removeLast();
-    }
-    else if (!map.view.all) map.view.all = true;
-    else map.view.starts.insertLast(map.next);
+    if (older && map.first + kMapRuns < map.runs.length()) view.first = map.first + kMapRuns;
+    else if (!older && map.first > kMapRuns) view.first = map.first - kMapRuns;
 }
 
 void BuildHistory()
@@ -267,47 +285,29 @@ void BuildHistory()
     mapSpots.resize(0);
     controls.ClearView(historyView);
     array<uint>@ maps = Recording::HistoryMaps();
-    if (historyBack) historyStart = PageBefore(maps, historyStart < maps.length() ? historyStart : maps.length());
-    historyBack = false;
-    if (historyStart >= maps.length()) historyStart = PageBefore(maps, maps.length());
-    historyNext = historyStart;
-    uint rows = 0;
-    if (maps.length() > 0)
-    {
-        controls.AddText("" + maps.length() + (maps.length() == 1 ? " map" : " maps"), 15);
-        controls.AddSpace(0);
-        AddHistoryIcon("search", "Search your maps", kDoSearch, 0);
-        controls.NewRow();
-    }
+    FindPages(maps, version);
+    if (historyPage >= pageStarts.length()) historyPage = pageStarts.length() - 1;
+    const uint end = historyPage + 1 < pageStarts.length() ? pageStarts[historyPage + 1] : maps.length();
+    AddSearch();
+    cardsFold = controls.StartFold();
     if (historyError.length() > 0) AddProblem(historyError);
     if (mapStarting)
     {
         controls.AddText("Downloading the map...", 13).SetColor(kWarningR, kWarningG, kWarningB, 1);
         controls.NewRow();
     }
-    while (historyNext < maps.length())
+    for (uint i = pageStarts[historyPage]; i < end; i++)
     {
         MapCard map;
-        map.Read(maps[historyNext]);
-        rows += map.rows;
-        if (rows > kHistoryRows && historyNext > historyStart) break;
+        map.Read(maps[i]);
         if (map.shown.length() > 0) AddMapCard(map);
-        historyNext++;
     }
     if (maps.length() == 0)
     {
         controls.AddText("Nothing recorded yet. Every map with a saved run is listed here.", 15);
         controls.NewRow();
     }
-    if (historyStart > 0 || historyNext < maps.length())
-    {
-        if (historyStart > 0) AddHistoryButton("Newer", kDoNewer, 0);
-        controls.AddSpace(0);
-        controls.AddText("" + (historyStart + 1) + " to " + historyNext + " of " + maps.length(), 13);
-        controls.AddSpace(0);
-        if (historyNext < maps.length()) AddHistoryButton("Older", kDoOlder, 0);
-        controls.NewRow();
-    }
+    controls.EndFold();
     if (historyBottom >= 0) bottomRows.removeAt(historyBottom);      // (cleared with the rest of the view)
     historyBottom = int(bottomRows.length());
     bottomRows.insertLast(BottomRow());
@@ -346,77 +346,122 @@ void FollowImprove()
     if (shownView == historyView) BuildHistory();
 }
 
-void BuildSearch()
+// The bar at the top of the page: the search and the pages. Everything in it has a width of its own that together make the page's
+// (kHistoryWidth), so nothing moves from page to page. Under it the maps found, which are there instead of the cards while something
+// is typed.
+void AddSearch()
 {
-    RowStart("Search your maps", "Every map in the history. Click one to go to its card.");
-    @searchBox = controls.AddTextInput(kSearchWidth, "a map's name", 15);
+    controls.AddImage("host:pm-search.png", 20, 20);
+    @searchBox = controls.AddTextInput(kHistoryWidth - 20 - 2 * kHistoryTrash - 2 * kNavWidth - 2 * kRowGap - 3 * kGap, "Search your maps", 15);
     searchBox.clearButton = true;
+    AddHistoryIcon("host:pm-chev-left.png", "Previous page (newer)", kDoNewer, 0, historyPage > 0);
+    @pageBox = controls.AddTextInput(kNavWidth, "", 15);
+    pageBox.SetGapBefore(kGap);
+    pageBox.clearOnSubmit = false;
+    pageBox.value = "" + (historyPage + 1);
+    pageTyping = false;
+    UI::Text@ of = controls.AddText("of " + pageStarts.length(), 14);
+    of.SetGapBefore(kGap);
+    of.SetWidth(kNavWidth);
+    AddHistoryIcon("host:pm-chev-right.png", "Next page (older)", kDoOlder, 0, historyPage + 1 < pageStarts.length());
+    historyButtons[historyButtons.length() - 1].button.SetGapBefore(kGap);
     controls.NewRow();
+    searchResults.resize(0);
     for (uint i = 0; i < kSearchResults; i++)
     {
-        UI::Button@ button = controls.AddButton("");
-        button.size = 13;
-        searchButtons.insertLast(button);
-        controls.NewRow();
+        SearchResult result;
+        result.fold = controls.StartFold(false);
+        @result.button = controls.AddButton("");
+        result.button.size = 13;
+        controls.EndFold();
+        searchResults.insertLast(result);
     }
+    searchNoteFold = controls.StartFold(false);
     @searchNote = controls.AddText("", 13);
     searchNote.SetColor(0.6f, 0.6f, 0.6f, 1.0f);
-    controls.NewRow();
-    controls.AddSpace(0);
-    @searchBack = controls.AddButton("Back");
-    controls.AddSpace(0);
+    controls.EndFold();
+    searchShown = "";
 }
 
-void OpenSearch()
+// The page typed in the box, once Enter is pressed or the box is left: from 1, the nearest there is. The one shown for anything else.
+uint PageTyped(const string &in text, uint pages, uint now)
 {
-    searchBox.value = "";
-    searchShown = "\x01";
-    ShowTab(searchView);
-    searchBox.Focus();
+    const int page = int(parseInt(text));
+    if (page < 1) return now;
+    return uint(page) > pages ? pages - 1 : uint(page) - 1;
 }
 
-string SearchNote(uint found, const string &in search)
+bool TurnToTyped()
 {
-    if (found == 0) return search == "" ? "Nothing recorded yet." : "No map with a recording has that in its name.";
+    if (pageBox is null) return false;
+    const bool left = pageTyping && !pageBox.focused, entered = pageBox.Submitted();
+    pageTyping = pageBox.focused;
+    if (!left && !entered) return false;
+    const uint page = PageTyped(entered ? pageBox.text : pageBox.typed, pageStarts.length(), historyPage);
+    const bool turned = page != historyPage;
+    historyPage = page;
+    if (!turned) pageBox.value = "" + (page + 1);
+    return turned;
+}
+
+string SearchNote(uint found)
+{
+    if (found == 0) return "No map with a recording has that in its name.";
     return found > kSearchResults ? "And " + (found - kSearchResults) + " more: type more of the name." : "";
+}
+
+// Whether the maps found are shown instead of the cards.
+bool Searching()
+{
+    return searchBox !is null && searchBox.typed != "";
 }
 
 void UpdateSearch()
 {
-    if (searchBack.Clicked())
+    if (searchBox is null) return;
+    if (searchBox.Submitted())          // Enter: the first one. It has emptied the box.
     {
-        ShowHistory();
-        return;
+        array<uint>@ found = Recording::HistoryMaps(searchBox.text);
+        if (found.length() > 0)
+        {
+            GoToMap(found[0]);
+            return;
+        }
     }
     const string search = searchBox.typed;
-    const string wanted = search + "\n" + Recording::HistoryVersion();
+    const string wanted = search == "" ? "" : search + "\n" + Recording::HistoryVersion();
     if (wanted != searchShown)
     {
         searchShown = wanted;
-        searchFound = Recording::HistoryMaps(search);
-        for (uint i = 0; i < searchButtons.length(); i++)
+        searchFound.resize(0);
+        if (search != "") searchFound = Recording::HistoryMaps(search);
+        for (uint i = 0; i < searchResults.length(); i++)
         {
-            searchButtons[i].visible = i < searchFound.length();
+            const bool there = i < searchFound.length();
+            controls.SetFoldOpen(searchResults[i].fold, there);
             Source source;
-            if (i >= searchFound.length() || !source.Read(searchFound[i])) continue;
+            if (!there || !source.Read(searchFound[i])) continue;
             const uint runs = Recording::HistoryRuns(searchFound[i]).length();
-            searchButtons[i].label = Shortened(source.map, kHistoryTitleLength) + "  (" + runs + (runs == 1 ? " run)" : " runs)");
+            searchResults[i].button.label = Shortened(source.map, kHistoryTitleLength) + "  (" + runs + (runs == 1 ? " run)" : " runs)");
         }
-        searchNote.text = SearchNote(searchFound.length(), search);
+        const string note = search == "" ? "" : SearchNote(searchFound.length());
+        searchNote.text = note;
+        controls.SetFoldOpen(searchNoteFold, note != "");
+        controls.SetFoldOpen(cardsFold, search == "");
     }
-    int go = searchBox.Submitted() && searchFound.length() > 0 ? 0 : -1;        // Enter: the first
-    for (uint i = 0; i < searchButtons.length() && i < searchFound.length(); i++)
-        if (searchButtons[i].Clicked()) go = int(i);
+    int go = -1;
+    for (uint i = 0; i < searchResults.length() && i < searchFound.length(); i++)
+        if (searchResults[i].button.Clicked()) go = int(i);
     if (go >= 0) GoToMap(searchFound[go]);
 }
 
-// Shows the page that starts with the card of the map of this run.
+// Shows the page with the card of the map of this run.
 void GoToMap(uint run)
 {
     array<uint>@ maps = Recording::HistoryMaps();
     const array<uint>@ runs = Recording::HistoryRuns(run);
     for (uint i = 0; i < maps.length(); i++)
-        if (runs.find(maps[i]) >= 0) historyStart = i;
+        if (runs.find(maps[i]) >= 0) historyPage = PageOf(i);
     mapFound = run;
     ShowHistory();
 }

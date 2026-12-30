@@ -59,7 +59,7 @@ bool minimized = false;             // it was collapsed, not closed: its bar sta
 
 UI::Button@ settingsTab;
 UI::Button@ reencodeTab;
-int settingsView = -1, reencodeView = -1, historyView = -1, againView = -1, searchView = -1, debugView = -1, shownView = -1;
+int settingsView = -1, reencodeView = -1, historyView = -1, againView = -1, debugView = -1, shownView = -1;
 // Every user's recordings (and re-encodes) folder, unless they choose another: expanded by Recording::ResolveFolder
 // (the same as Recording::DefaultFolder resolves to), so the setting always starts with a real, visible place to
 // save to, with no reliance on code run after the module's globals are initialised.
@@ -91,8 +91,10 @@ bool ReencodeFromMemory = true;
 bool MapIntro = true;
 [Setting name="Input overlay behavior" choices="Use game setting|Show only during gameplay|Show only in recordings" description="Where the game's input overlay (steering and jumping) shows. Use game setting: on your screen and in recordings, or in neither, as the game's own setting says. The other two override that setting without changing it. Show only during gameplay uses a small window over the game, which can add a few milliseconds of display delay."]
 string InputOverlayBehavior = "Use game setting";
-[Setting name="Slower run's source after a new PB" choices="Use discard setting|Always keep|Always delete" description="A new PB cancels the re-encodes of your slower runs on the same map that are not done yet. This is what happens to their source recordings. Use discard setting: kept or deleted by Discard source recording when (Recorder tab), as after a re-encode. A locked source is never deleted."]
-string SlowerRunSource = "Use discard setting";
+[Setting name="Cancel active re-encodes upon new PB" description="A new PB cancels the re-encodes of your slower runs on the same map, the one in progress and those waiting, so that only the best run is re-encoded. Locked ones, and those you started yourself in the History tab, go on."]
+bool CancelSlowerReencodes = true;
+[Setting name="Also discard source when re-encode is cancelled" description="Deletes the source recording of a re-encode that is cancelled, by a new PB or by you, whatever Discard source recording when says. Never a locked source, one you saved from memory, or one that another re-encode still needs. Off: the source is kept."]
+bool DiscardCancelledSource = false;
 // What "Discard source recording when" replaced: read once, to carry an "off" over (LoadKeepSizes).
 [Setting hidden]
 bool DeleteOriginalAfterReencode = true;

@@ -285,17 +285,20 @@ until a picture is on screen, so choose another option if the game feels slower 
 **History**, at the bottom left of every tab, has a card for every map with a recorded run that still has a file, the map you raced last first.
 It is kept across game starts, for the last 200 recordings.
 
-- Your best run on the map is open, with its source recording and the re-encodes made from it. The others are one line each: the arrow in
-  front of a run opens or closes it. The three newest are shown, and a button under them shows the rest.
+- Your best run on the map is open, with its source recording and the re-encodes made from it. The others are one line each: the chevron at
+  the right of a run opens or closes it. Opening another run closes it too. With more than three other runs, the chevrons above them show older and newer ones.
 - At the top right of a card is your place on the map's leaderboard, such as **#37 of 1,204**. It is looked up again every few
   minutes and after a new PB. Maps without a leaderboard show nothing there. In a daily challenge it is still the map's own leaderboard.
 - **Improve** starts the map. One you don't have any more is downloaded first. It is greyed out for runs of an earlier version while it isn't known which
   map they are on: that is found by your best time on it, or when you enter the map again.
-- The **magnifying glass** at the top right searches your maps by name. Click one, or press Enter for the first, to go to its card.
-- When you set a new PB, the re-encodes of your slower runs on that map are cancelled, so only the best one is made. A slower
-  run's source is then kept or deleted as **Discard source recording when** says, or always kept or always deleted: choose with
-  **Slower run's source after a new PB** on this plugin's page in the plugin manager. Re-encodes you started yourself (**+** or **Try
-  again**) go on, and so do those of runs on another leaderboard, such as a daily challenge's.
+- At the right of the search bar are the pages: the chevrons go to the previous and next one, or type a page number and press Enter.
+- The bar at the top searches your maps by name: click it and type. Click a map, or press Enter for the first, to go to its card.
+- When you set a new PB, the unfinished re-encodes of your slower runs on that map are cancelled, so only the best one is made.
+  Re-encodes you started yourself (**+** or **Try again**) go on, and so do those of runs on another leaderboard, such as a daily
+  challenge's. **Cancel active re-encodes upon new PB**, on this plugin's page in the plugin manager, turns this off.
+- The source of a cancelled re-encode is kept, also when you cancelled it yourself. With **Also discard source when re-encode is
+  cancelled**, on the same page, it is deleted instead, whatever its size. A locked source, one you saved from memory and one that another
+  re-encode still needs always stay.
 - The **lock** beside a source or re-encode keeps it: it can't be deleted, its re-encode can't be cancelled, and a new PB doesn't cancel it. A locked source is
   not deleted after its re-encode either. Yellow is locked; click it again to unlock.
 - Each run shows the icon of the best thing it achieved, as in **Discard source recording when**, its time and the date. The picture is the best run's title card (the [map intro](#map-intro), also when that is off). A run in the top 10 has its place, **#2** to **#10**. A run without a card shows its first frame.
@@ -320,11 +323,11 @@ It is kept across game starts, for the last 200 recordings.
 - A paused re-encode keeps what it needs in memory. If you close the game, or memory runs short, a **(CPU) AV1** one goes on
   after the frames it had finished; with the other encoders the file it was making is started over. Finished parts and tries are
   always kept.
-- The trash can on a queued or paused re-encode cancels it. Its source recording is kept.
+- The trash can on a queued or paused re-encode cancels it. It asks first when progress or the source would be lost.
 - The plus button (**+**), on the last file of a run, makes another re-encode with other settings, while the source is on disk or in memory. Its button says
   **Add to queue** instead of **Start re-encode** while another one is under way: the new one waits its turn. The source is
   kept, unless an earlier re-encode still waiting was set to delete it: it is deleted after the last one.
-- **Save source to disk** is there for a source that is only in memory (**Prefer re-encoding from memory buffer**).
+- **Save to disk** is there for a source that is only in memory (**Prefer re-encoding from memory buffer**).
   Once it is saved the game can be closed, and the re-encode is done at the next start. The saved source is kept, whatever
   **Discard source recording when** says, until you delete it here.
 - Each **re-encode** is queued, in progress (with how far it is), paused (with how far it was), paused until the run ends, finished or failed (with the
