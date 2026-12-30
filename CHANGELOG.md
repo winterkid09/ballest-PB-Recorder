@@ -13,7 +13,9 @@ Needs beta 4 of the plugin manager, which the game offers first.
   Each run has a box of its own with its files.
   Each Daily challenge has a card of its own, with your place on its leaderboard.
 - A map's card shows your place on its leaderboard, and **Play again** starts the map, or the Daily while it is on. When it can't be opened the button
-  turns red and the log says why.
+  turns red until you go elsewhere, and the log says why. From a Daily, the game goes to its main menu first.
+- **Find map**, in its place on a run from before maps were kept: looks for the map on the workshop by its name and your times. **History**
+  does so by itself the first time you open it.
 - A search for your maps in **History**, which goes to the map's card.
 - Page buttons and a page number to type at the top of **History**, which stay in the same place on every page.
 - **Cancel active re-encodes upon new PB**, in the plugin's settings (on by default).
@@ -31,13 +33,14 @@ Needs beta 4 of the plugin manager, which the game offers first.
 - **Playback sound during runs**, in the plugin's settings (off by default).
 - The title card has the date of the run in its upper right corner, as 2026-12-28.
 - The title card of a run in the Daily challenge has a calendar icon before the map's name.
-- The title card says "Former WR" when you re-encode a world record that has been beaten since.
+- The title card says "Former WR" when you re-encode a world record that has been beaten since, also one recorded by an earlier version.
 
 ### Changed
 
 - A new PB cancels the re-encodes of your slower runs on that map, so only the best one is made. Those you started yourself, clips
   and locked ones go on.
-- A re-encode that is moved ahead in the queue moves up in **History** too.
+- **History** lists a run's re-encodes in the order they were finished, then those to come in the order they will be made. One that is moved
+  ahead in the queue moves up.
 - Dates in **History** are shorter: 2026-12-28 @ 07:03 AM.
 - The title card says "TOP 2" to "TOP 10" beside the icon of a top 10 run.
 - **Start recorder at game launch** off now means the recorder is off at every start. It came up as it was last left before.

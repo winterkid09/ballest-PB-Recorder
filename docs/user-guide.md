@@ -258,8 +258,9 @@ version, has no intro. A top 10 run says its place, from "TOP 2" to "TOP 10".
 A run in a Daily challenge has a calendar icon before the map's name.
 
 A world record says "World Record", or "Former WR" when it has been beaten by the time the re-encode starts, also by yourself. The
-recorder asks the leaderboard for that each time; without an answer within ten seconds the card keeps "World Record". The date
-and "Former WR" need a run recorded with this version or a later one: a card is made with its recording.
+recorder asks the leaderboard for that each time; without an answer within ten seconds the card keeps "World Record". A card is made
+with its recording, so one by an earlier version has no date. When such a world record has been beaten, its re-encode gets a new card
+with "Former WR" and the date.
 
 A map without a preview picture gets a plain dark background, and the game's own tracks show no maker.
 
@@ -294,11 +295,13 @@ It is kept across game starts, for the last 200 recordings.
   minutes and after a new PB. Maps without a leaderboard show nothing there.
 - Each Daily challenge has a card of its own, with the calendar icon and its date (UTC). Its best run and your place are those of that
   Daily (**Final ranking** once it is over), and the map's own card leaves its runs out.
-- **Play again** starts the map. One you don't have any more is downloaded first. When that fails the button turns red, and the **Debug** tab's log
-  says why. It is greyed out for runs of an earlier version while it isn't known which
-  map they are on: that is found by your best time on it, or when you enter the map again. On
-  today's Daily it starts the Daily itself, as the game's own button does; from a map, the game goes to its main menu first. Once the
+- **Play again** starts the map. One you don't have any more is downloaded first. From a Daily, the
+  game goes to its main menu first, so that your time on the new map can't count for the Daily. When a map can't be opened the button
+  turns red until you go elsewhere, and the **Debug** tab's log says why. On today's Daily it starts the Daily itself, as the game's own button does; from a map, the game goes to its main menu first. Once the
   Daily is over it starts the map as usual.
+- **Find map** is there instead for runs of an earlier version while it isn't known which map they are on. **History** looks for those by
+  itself, once each time the game runs: by your best times and leaderboard entries, and by name on the workshop. When several maps have the name
+  and your times don't tell which, or none has, enter the map once. The button looks again, and its tooltip says how it went.
 - At the right of the search bar are the pages: the chevrons go to the previous and next one, or type a page number and press Enter.
 - The bar at the top searches your maps by name: click it and type. Click a map, or press Enter for the first, to go to its card.
 - When you set a new PB, the unfinished re-encodes of your slower runs on that map are cancelled, so only the best one is made.

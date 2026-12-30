@@ -480,6 +480,7 @@ void UpdateHistory(float dt)
     else if (action == kDoOlderRuns || action == kDoNewerRuns) TurnRuns(id, action == kDoOlderRuns);
     else if (action == kDoLock) Recording::LockHistory(id, !Recording::HistoryLocked(id));
     else if (action == kDoImprove) Improve(id);
+    else if (action == kDoFindMap) Recording::FindMap(id, true);
     else if (action == kDoRename) AskClipName(id);
     else if (action == kDoAgain && OpenAgainForm(id)) return;
     const bool typing = searchBox !is null && searchBox.focused, naming = clipBox !is null && clipBox.focused;

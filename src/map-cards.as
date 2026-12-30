@@ -9,7 +9,7 @@ const uint kClipTitle = 24;             // characters of a clip's name on its ro
 const float kClipNameBox = 230;
 const float kNavWidth = 52;             // a page number, and what follows it
 const int kDoToggleRun = 20, kDoOlderRuns = 21, kDoNewerRuns = 22, kDoImprove = 24, kDoLock = 25, kDoToggleBest = 26;
-const int kDoRename = 27, kDoSaveName = 28, kDoKeepName = 29;
+const int kDoRename = 27, kDoSaveName = 28, kDoKeepName = 29, kDoFindMap = 30;
 
 // Where the player is in a map's other runs, until the game closes. `run` is any run on the map.
 class MapView
@@ -36,6 +36,7 @@ uint mapFound = 0;                      // a run on the map the search jumped to
 bool mapStarting = false;               // the last "Play again" isn't in its map yet
 uint mapAsked = 0, mapFailed = 0;       // the run it was for, and the one whose map could not be opened (its button is red)
 string mapProblem;                      // why
+string mapFailedAt;                     // where the player was then: the button is as before once they are elsewhere
 uint clipRenaming = 0;                  // the clip whose name is being typed
 string clipTyped;                       // what the box has, for when the page is built again
 UI::TextInput@ clipBox;                 // null when it isn't on the page
@@ -276,9 +277,18 @@ string DailyText(const string &in day)
     return "Daily " + day;
 }
 
-string ImproveHint(const string &in daily, bool known, bool running)
+// About "Find map", which stands in place of "Play again" on a run from before maps were kept, until its map is found.
+string FindHint(const string &in search)
 {
-    if (!known) return "It isn't known yet which map this is. Enter it once.";
+    if (search == "searching") return "Looking for this map on the workshop...";
+    if (search == "none") return "No map with this name was found on the workshop. Click to look again, or enter the map once.";
+    if (search == "several") return "Several maps have this name. Enter the right one once.";
+    if (search == "failed") return "Steam didn't answer. Click to look again.";
+    return "This run is from before its map was kept with it. Click to look for the map on the workshop.";
+}
+
+string ImproveHint(const string &in daily, bool running)
+{
     if (running) return "Start today's Daily";
     return daily != "" ? "This Daily is over. Starts its map as usual." : "Start this map";
 }
@@ -307,10 +317,11 @@ void AddMapCard(MapCard@ map)
     spot.label = daily != "" && !running ? "Final ranking: " : "Current ranking: ";
     ShowSpot(spot);
     mapSpots.insertLast(spot);
-    AddHistoryButton("Play again", kDoImprove, best.id);
+    const string search = known ? "" : Recording::FindMap(best.id);
+    AddHistoryButton(known ? "Play again" : search == "searching" ? "Finding..." : "Find map", known ? kDoImprove : kDoFindMap, best.id);
     UI::Button@ improve = historyButtons[historyButtons.length() - 1].button;
-    improve.enabled = known;
-    improve.SetTooltip(ImproveHint(daily, known, running));
+    improve.enabled = search != "searching";
+    improve.SetTooltip(known ? ImproveHint(daily, running) : FindHint(search));
     if (mapFailed != 0 && map.runs.find(mapFailed) >= 0)
     {
         improve.SetTextColor(kErrorR, kErrorG, kErrorB, 1);
@@ -422,6 +433,7 @@ void FailImprove(const string &in problem)
     mapStarting = false;
     mapFailed = mapAsked;
     mapProblem = problem;
+    mapFailedAt = PlaceNow();
     Source source;
     Log::Error("Play again: " + (source.Read(mapAsked) ? source.map + ": " : "") + problem);
 }
@@ -432,9 +444,20 @@ void EndImprove()
     CollapseMenu();
 }
 
+// The map the player is on, nothing in the game's menus.
+string PlaceNow()
+{
+    return Race::OnTrack() ? Race::TrackKey() : "";
+}
+
 // Every frame, whatever the menu shows: a download can take a while.
 void FollowImprove()
 {
+    if (mapFailed != 0 && PlaceNow() != mapFailedAt)
+    {
+        mapFailed = 0;
+        if (shownView == historyView) BuildHistory();
+    }
     if (!mapStarting) return;
     const string now = Tracks::OpenState();
     if (now == "downloading") return;
