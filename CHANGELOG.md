@@ -28,6 +28,7 @@ Needs beta 4 of the plugin manager, which the game offers first.
 - A new PB cancels the re-encodes of your slower runs on that map, so only the best one is made. Those you started yourself, clips
   and locked ones go on.
 - A re-encode that is moved ahead in the queue moves up in **History** too.
+- Dates in **History** are shorter: 2026-12-28 @ 07:03 AM.
 - The title card says "TOP 2" to "TOP 10" beside the icon of a top 10 run.
 - **Start recorder at game launch** off now means the recorder is off at every start. It came up as it was last left before.
 - New map folders open in File Explorer's **Details** view, sorted by name. Existing folders keep their view.

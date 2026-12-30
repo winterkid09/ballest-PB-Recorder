@@ -90,19 +90,12 @@ string RunTime(double seconds)
     return h > 0 ? "" + h + ":" + TwoDigits(m) + ":" + rest : TwoDigits(m) + ":" + rest;
 }
 
-// "December 23rd, 2026 @ 5:17AM", from the host's "2026-12-23 05:17".
+// "2026-12-23 @ 05:17 AM", from the host's "2026-12-23 05:17".
 string DateText(const string &in recorded)
 {
-    const array<string> months = {"January", "February", "March", "April", "May", "June", "July", "August", "September", "October",
-                                  "November", "December"};
     if (recorded.length() != 16) return recorded;
-    const int month = int(parseInt(recorded.substr(5, 2))), day = int(parseInt(recorded.substr(8, 2)));
     const int hour = int(parseInt(recorded.substr(11, 2)));
-    if (month < 1 || month > 12) return recorded;
-    const bool teen = day >= 11 && day <= 13;
-    const string ending = teen ? "th" : day % 10 == 1 ? "st" : day % 10 == 2 ? "nd" : day % 10 == 3 ? "rd" : "th";
-    return months[month - 1] + " " + day + ending + ", " + recorded.substr(0, 4) + " @ " + (hour % 12 == 0 ? 12 : hour % 12)
-        + recorded.substr(13, 3) + (hour < 12 ? "AM" : "PM");
+    return recorded.substr(0, 10) + " @ " + TwoDigits(hour % 12 == 0 ? 12 : hour % 12) + recorded.substr(13, 3) + (hour < 12 ? " AM" : " PM");
 }
 
 // Whether the time has more to it than RunTime shows: not one that an earlier version kept.
