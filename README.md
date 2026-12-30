@@ -95,6 +95,7 @@ then the cog):
 | Cancel active re-encodes upon new PB | On | A new PB cancels the unfinished re-encodes of your slower runs on that map |
 | Also discard source when re-encode is cancelled | Off | Deletes the source of a re-encode that a new PB or you cancel |
 | Playback sound during runs | Off | Sound of the playback window while you play. Recordings don't have it |
+| Show playback window in recording | Off | Recordings show the playback window where you have it over the game |
 | Input overlay behavior | Use game setting | Or **Show only during gameplay**, which can add a little display delay, or **Show only in recordings** |
 
 The plugin reads no environment variables. The ones for building and testing are in [CONTRIBUTING.md](CONTRIBUTING.md).

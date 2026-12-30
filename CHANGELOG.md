@@ -25,7 +25,8 @@ Needs beta 4 of the plugin manager, which the game offers first.
   and **Rename** in **History** gives them a name.
 - **History**: a button beside each file plays it in a window over the game. Drag it anywhere, it snaps to edges and corners, and
   resize it from any side, always in the video's shape. It can stay open while you play: on the same map it starts over with every
-  run and is at 00:00.000 when your timer is, so you see how you are doing against that run. It never shows in recordings.
+  run and is at 00:00.000 when your timer is, so you see how you are doing against that run.
+- **Show playback window in recording**, in the plugin's settings (off by default).
 - **History** suggests a re-encode at a lower resolution when that window could not keep up or slowed the game down.
 - **Playback sound during runs**, in the plugin's settings (off by default).
 - The title card has the date of the run in its upper right corner, as 2026-12-28.

@@ -360,11 +360,13 @@ The **watch** button in **History** plays a source or re-encode in a window over
 - Click it to pause or go on. With the mouse over it, it has a bar to scrub, the time on the run's timer, a button for the sound
   and one to close it. It opens again where you left it.
 - On the map the video is of, it waits on the first moment of the run during the countdown, starts over with every run, and is at
-  00:00.000 exactly when your timer is. So what you see is where that run was at your time. If the game is paused, it waits too.
+  00:00.000 exactly when your timer is. So what you see is where that run was at your time. If you pause the game in the countdown,
+  the video plays meanwhile, and is back at the start when you go on.
 - Pausing or scrubbing it during a run stops it from following, until the next run. Opened in the middle of a run, it follows from
   the next one.
 - When you beat the run it shows, it changes to the new one once that has a re-encode.
-- It never shows in recordings, nor in other programs that capture the screen, such as a stream.
+- It doesn't show in recordings, unless you turn on **Show playback window in recording** on this plugin's page in the plugin manager:
+  then they have it where you have it, without its controls. Other programs that capture the screen, such as for a stream, never see it.
 - It is silent during runs. **Playback sound during runs**, on this plugin's page in the plugin manager, changes that; recordings
   don't have its sound.
 - It draws only as many frames as your screen shows, without any sharpening or smoothing. If it could not keep up during a run, or the

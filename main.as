@@ -541,6 +541,7 @@ void OnSettingsChanged()
     if (memoryInfo !is null) ShowMemoryTooltip();
     Recording::SetIntro(MapIntro);
     Recording::SetPlaybackSound(PlaybackSound);
+    Recording::SetPlaybackInRecordings(PlaybackInRecordings);
     Recording::ShowInputOverlay(InputOverlayBehavior == "Show only during gameplay", InputOverlayBehavior == "Show only in recordings");
     Recording::ShowStatusDuringGameplay(ShowStatusDuringGameplay);
     Recording::SetSingleFolder(SingleFolderMode);
