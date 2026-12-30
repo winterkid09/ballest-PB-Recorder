@@ -13,6 +13,8 @@ versions follow [semantic versioning](https://semver.org).
 ### Changed
 
 - The title card says "TOP 2" to "TOP 10" beside the icon of a top 10 run.
+- **Start recorder at game launch** off now means the recorder is off at every start. It came up as it was last left before.
+- New map folders open in File Explorer's **Details** view, sorted by name. Existing folders keep their view.
 
 ## [1.0.2] - beta 3
 
