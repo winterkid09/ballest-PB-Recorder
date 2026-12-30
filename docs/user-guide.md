@@ -26,8 +26,8 @@ lasts until the next launch.
 
 **The menu and its bar**: the strip along the menu's top shows the recorder's status (its icon and "ready", "recording" and so
 on). The arrow beside it collapses the menu to a small bar with just the status, which sits above the game's timer while you
-play. A click on the bar opens the menu again. In a map, the menu also collapses by itself when you click into the game or
-use a controller; in the main menu, a click beside it closes it. The bar is never in your recordings. It shows while the
+play. A click on the bar opens the menu again. The menu also collapses by itself when you click beside it, and in a map when
+you use a controller. The bar is never in your recordings. It shows while the
 recorder runs; after collapsing the menu it also shows with the recorder off, while the cursor is on screen.
 
 Two settings on this plugin's page in the plugin manager change that:
@@ -37,7 +37,8 @@ Two settings on this plugin's page in the plugin manager change that:
   the menu to a bar, shown only while the cursor is on screen.
 - **Allow moving the PB recorder menu** (off). Off, the menu and its bar are always above the timer. On, drag the menu by the
   strip, or the bar itself while the cursor is on screen: they share one place and stay where you leave them. At the bottom of
-  the screen the menu opens upwards, with the arrow at its bottom. **reset** beside **window position** puts them back.
+  the screen the menu opens upwards, with the strip along its bottom. Where it fits neither above nor below the bar, it opens
+  against the nearer edge of the screen, with the strip at that edge. **reset** beside **window position** puts them back.
 
 ## Recorder tab
 
@@ -271,10 +272,11 @@ It is kept across game starts, for the last 200 recordings.
   moment wait with it. A new re-encode, or a new run's, doesn't: it starts at once.
 - The play button resumes a paused re-encode, or starts a queued one now. The one it takes the turn from is paused, and goes on
   by itself afterwards; one you paused yourself waits until you press play, also after you restart the game.
-- A paused re-encode keeps what it needs in memory. If you close the game, or memory runs short, the file it was making is
-  started over, and only finished parts and tries are kept.
+- A paused re-encode keeps what it needs in memory. If you close the game, or memory runs short, a **(CPU) AV1** one goes on
+  after the frames it had finished; with the other encoders the file it was making is started over. Finished parts and tries are
+  always kept.
 - The trash can on a queued or paused re-encode cancels it. Its source recording is kept.
-- The plus button (**+**) makes another re-encode with other settings, while the source is on disk or in memory. Its button says
+- The plus button (**+**), on the last file of a run, makes another re-encode with other settings, while the source is on disk or in memory. Its button says
   **Add to queue** instead of **Start re-encode** while another one is under way: the new one waits its turn. The source is
   kept, unless an earlier re-encode still waiting was set to delete it: it is deleted after the last one.
 - **Save source to disk** is there for a source that is only in memory (**Prefer re-encoding from memory buffer**).
@@ -284,12 +286,13 @@ It is kept across game starts, for the last 200 recordings.
   reason, and **Try again** while the source is there).
 
 Re-encodes that were waiting or under way when the game closed go on at the next start. The parts of a split re-encode
-that were finished are kept, and so are the finished fit attempts at the file being made: only the attempt under way is
-started over.
+that were finished are kept, and so are the finished fit attempts at the file being made. The attempt under way goes on after
+the frames it had finished with **(CPU) AV1**, less about a second of video that was still in the encoder, and is started over
+with the other encoders.
 
 Closing the game never asks about re-encodes: they are stopped, and go on at the next start (one you had paused stays paused).
 A source that is only in memory, or still being written, is put on disk before the game closes, whether or not a re-encode is
-running. When that takes a while, a small window says so. Only if a recording can't be saved does the game ask before closing.
+running. If **Discard source recording when** says not to keep it, it is deleted once its re-encode is finished. When that takes a while, a small window says so. Only if a recording can't be saved does the game ask before closing.
 
 ## Debug
 

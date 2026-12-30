@@ -111,6 +111,7 @@ const float HOVER_R = 0.0232f, HOVER_G = 0.0273f, HOVER_B = 0.0382f;
 
 const array<string> kSaveKeys = {"wr", "top10", "author", "gold", "silver", "bronze", "pb"};
 const array<string> kSaveNames = {"World Record", "Top 10", "Author Medal", "Gold Medal", "Silver Medal", "Bronze Medal", "Personal Best"};
+const array<string> kSaveShortNames = {"WR", "Top 10", "Author", "Gold", "Silver", "Bronze", "PB"};
 const array<string> kSaveTips = {
     "Currently exporting footage of any WR run",
     "Currently exporting footage of any Top 10 run",

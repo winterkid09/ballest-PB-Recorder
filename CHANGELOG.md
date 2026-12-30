@@ -12,7 +12,8 @@ Needs the next beta of the plugin manager.
 - **Show recorder status during gameplay**, at the top of the plugin's settings (on by default). Off: the recorder's
   menu's **x** closes it completely, and no status is shown.
 - **Allow moving the PB recorder menu**, in the plugin's settings (off by default). Off: the menu and its bar are always above the
-  timer. On: drag them anywhere. At the bottom of the screen the menu opens upwards.
+  timer. On: drag them anywhere. At the bottom of the screen the menu opens upwards, and its strip is always at the
+  screen's edge when the menu lies against one.
 - **History** shows how many frames a recording is missing, in yellow above 2%, and all 15 decimals of a run's time when the
   mouse is over it.
 - A warning under **The timer passes** when that time would discard runs the **Output criteria** asks for.
@@ -25,11 +26,11 @@ Needs the next beta of the plugin manager.
 ### Changed
 
 - The recorder's status and the menu are now one: the status is in the strip along the menu's top, and the collapsed menu is a
-  small bar with only the status and the arrow, just above the game's timer. In a map the menu collapses by itself when you
-  click into the game or use a controller. In the main menu a click beside it closes it. The
-  bar never shows in recordings. A place you dragged the menu or the status to before is not kept.
+  small bar with only the status and the arrow, just above the game's timer. The menu collapses by itself when you
+  click beside it, and in a map when you use a controller. The bar never shows in recordings. A place you dragged the menu or the status to before is not kept.
 - The menu's **x** is a yellow **-** that minimizes it to the bar while the status is shown during gameplay.
-- Closing the game no longer asks about re-encodes. They stop, and go on at the next start.
+- Closing the game no longer asks about re-encodes. They stop, and go on at the next start: **(CPU) AV1** after the frames it
+  had finished, the others from the start of their file.
 - A re-encode you add while others are paused starts at once, and so does a new run's.
 - **History**: a folder in front of each file shows it in File Explorer, instead of one **Show in folder** button for the run.
 - File names and the log have a run's time with all its 15 decimals. The title card and the **History** tab cut it off after

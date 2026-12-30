@@ -289,23 +289,9 @@ void AddQuestion(uint id, const string &in question, const string &in yes, int a
     controls.NewRow();
 }
 
-void AddDeleteQuestion(uint id, const string &in what, int action, bool last)
+void AddDeleteQuestion(uint id, const string &in what, int action)
 {
-    AddQuestion(id, "Delete this " + what + " for good?" + (last ? " It is the last file of this run." : ""), "Delete", action);
-}
-
-// How many of a recording and its re-encodes have a file on disk.
-uint WithFiles(Source@ source, const array<uint>@ reencodes)
-{
-    uint count = source.state == "disk" ? 1 : 0;
-    for (uint i = 0; i < reencodes.length(); i++)
-    {
-        string status, path, problem;
-        int files = 0;
-        double megabytes = 0;
-        if (Recording::HistoryReencode(reencodes[i], status, path, files, megabytes, problem) && path.length() > 0) count++;
-    }
-    return count;
+    AddQuestion(id, "Delete this " + what + " for good?", "Delete", action);
 }
 
 // The re-encodes a card shows: every one with a file or still to be made, and of the others only as many of the latest as
@@ -372,7 +358,6 @@ void AddHistoryCard(Source@ source, const array<uint>@ reencodes)
     const string achievement = Recording::HistoryAchievement(source.id);
     if (kKeepKeys.find(achievement) >= 0) AddAchievementIcon(WithPlace(achievement, Recording::HistoryRank(source.id)), kHistoryIcon);
     controls.NewRow();
-    const uint withFiles = WithFiles(source, reencodes);
     const string sourceName = "source recording", reencodeName = "re-encode";
     int dropped = 0, frames = 0;
     Recording::HistoryDropped(source.id, dropped, frames);
@@ -381,7 +366,7 @@ void AddHistoryCard(Source@ source, const array<uint>@ reencodes)
     if (source.state == "memory") AddHistoryButton("Save source to disk", kDoSaveSource, source.id);
     if (source.state == "disk") AddDeleteButton(source.id, sourceName, StillNeeded(reencodes));
     controls.NewRow();
-    if (source.state == "disk") AddDeleteQuestion(source.id, sourceName, kDoDeleteSource, withFiles == 1);
+    if (source.state == "disk") AddDeleteQuestion(source.id, sourceName, kDoDeleteSource);
     if (source.error.length() > 0) AddProblem(source.error);
     bool again = source.Available();        // the plus is still to be placed
     const string plusTooltip = "New re-encode";
@@ -407,15 +392,18 @@ void AddHistoryCard(Source@ source, const array<uint>@ reencodes)
         if (waits) AddHistoryIcon("play", stopped ? "Resume this re-encode" : "Start this re-encode now", kDoSwitch, shown[i]);
         if (runs) AddHistoryIcon("pause", "Pause this re-encode. Those queued now wait too, new ones do not.", kDoPause, shown[i]);
         if (status == "failed" && source.Available()) AddHistoryButton("Try again", kDoRetry, shown[i]);
-        if (again) AddHistoryIcon("plus", plusTooltip, kDoAgain, source.id);
-        again = false;
+        if (again && i + 1 == shown.length())       // on the card's last file
+        {
+            AddHistoryIcon("plus", plusTooltip, kDoAgain, source.id);
+            again = false;
+        }
         if (there) AddDeleteButton(shown[i], reencodeName, false);
         // (Nothing is lost by cancelling one that hasn't begun.)
         else if (waits) AddHistoryIcon("trash", "Cancel this re-encode", stopped ? kDoAskDelete : kDoCancel, shown[i]);
         else if (runs) AddHistoryIcon("trash", "Pause this re-encode to cancel it", kDoAskDelete, shown[i], false);
         controls.NewRow();
         if (stopped) AddQuestion(shown[i], "Cancel this re-encode? Progress will be lost.", "Cancel it", kDoCancel);
-        if (there) AddDeleteQuestion(shown[i], reencodeName, kDoDeleteReencode, withFiles == 1);
+        if (there) AddDeleteQuestion(shown[i], reencodeName, kDoDeleteReencode);
         if (problem.length() > 0 && problem != source.error) AddProblem(problem);
     }
     if (again)

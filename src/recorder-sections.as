@@ -281,7 +281,7 @@ string CriterionText(const string &in key)
 {
     const int at = kSaveKeys.find(key);
     if (at < 0) return "";
-    return (key == "author" ? "an " : "a ") + kSaveNames[at];
+    return (key == "author" ? "an " : "a ") + kSaveShortNames[at];
 }
 
 // Why the limit is dangerous: below the time the Output criteria needs, runs that meet it are thrown away. "" when it isn't, or
@@ -289,7 +289,7 @@ string CriterionText(const string &in key)
 string StopTimeProblem(double limit, double needed, const string &in key)
 {
     if (limit <= 0 || needed <= 0 || limit >= needed - 0.0005) return "";
-    return "This will discard " + CriterionText(key) + " unless it is faster than " + LimitTime(limit) + ".";
+    return "Will discard " + CriterionText(key) + " unless faster than " + LimitTime(limit);
 }
 
 // Shows the choice and its time, but never over what the player is typing.

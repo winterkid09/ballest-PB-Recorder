@@ -458,9 +458,8 @@ void ShowCloseButton()
     closeButton.SetTooltip(closeMinimizes ? "Minimize" : "Close");
 }
 
-// The menu's chevron, or a click on its bar, changed it since the last frame. In a map it also collapses by itself as soon
-// as the player goes back to the game: a click beside it, or anything on a controller. In the main menu a click beside it
-// closes it.
+// The menu's chevron, or a click on its bar, changed it since the last frame. It also collapses by itself at a click beside
+// it, and in a map at anything on a controller: the player goes back to the game.
 void FollowMenu()
 {
     if (controls.visible && open == controls.collapsed)
@@ -469,11 +468,7 @@ void FollowMenu()
         minimized = !open;
     }
     if (!open || Plugins::ManagerShown()) return;
-    if (Race::OnTrack())
-    {
-        if (BackToGame()) CollapseMenu();
-    }
-    else if (ClickedBeside()) open = minimized = false;
+    if (Race::OnTrack() ? BackToGame() : ClickedBeside()) CollapseMenu();
 }
 
 void CollapseMenu()
