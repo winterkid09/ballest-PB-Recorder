@@ -3,9 +3,9 @@
 What changes for players, newest first. The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the
 versions follow [semantic versioning](https://semver.org).
 
-## [Unreleased]
+## [1.0.2] - beta 3
 
-Needs the next beta of the plugin manager.
+Needs beta 3 of the plugin manager, which the game offers first.
 
 ### Added
 
