@@ -3,6 +3,7 @@
 const uint kMapRuns = 3;                // the other runs shown at a time under the best one
 const uint kSearchResults = 12;
 const float kRunPadX = 8, kRunPadY = 4; // inside the box round a run
+const float kRunDark = 0.1f, kRunDarker = 0.2f;     // black over the card: this much darker
 const float kNavWidth = 52;             // a page number, and what follows it
 const int kDoToggleRun = 20, kDoOlderRuns = 21, kDoNewerRuns = 22, kDoImprove = 24, kDoLock = 25, kDoToggleBest = 26;
 
@@ -202,11 +203,11 @@ void AddRunState(uint run)
 }
 
 // A run, in a box of its own: its time, the icon of what it achieved, when it was, and at the right edge the chevron that opens or
-// closes it. Its files follow when open. Every other box on a card is a little darker.
+// closes it. Its files follow when open. The boxes are darker than the card, in two shades by turns.
 void AddCardRun(CardRun@ run, bool darker)
 {
     const int box = controls.StartBox();
-    controls.SetCardStyle(box, 0, 0, 0, darker ? 0.22f : 0.0f, kRunPadX, kRunPadY);
+    controls.SetCardStyle(box, 0, 0, 0, darker ? kRunDarker : kRunDark, kRunPadX, kRunPadY);
     controls.SetCardFrame(box, 0, 0, 1, 1, 1, 0.3f);
     UI::Text@ time = controls.AddText(RunTimeText(run.source), 15);
     if (HasMoreDigits(run.source.seconds)) time.SetTooltip(Recording::TimeText(run.source.seconds, true));
