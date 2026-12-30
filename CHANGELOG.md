@@ -3,7 +3,7 @@
 What changes for players, newest first. The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the
 versions follow [semantic versioning](https://semver.org).
 
-## [Unreleased] - beta 4
+## [1.0.3] - beta 4
 
 Needs beta 4 of the plugin manager, which the game offers first.
 
@@ -23,8 +23,8 @@ Needs beta 4 of the plugin manager, which the game offers first.
 
 ### Changed
 
-- A new PB cancels the re-encodes of your slower runs on that map, so only the best one is made. Those you started yourself and
-  locked ones go on.
+- A new PB cancels the re-encodes of your slower runs on that map, so only the best one is made. Those you started yourself, clips
+  and locked ones go on.
 - A re-encode that is moved ahead in the queue moves up in **History** too.
 - The title card says "TOP 2" to "TOP 10" beside the icon of a top 10 run.
 - **Start recorder at game launch** off now means the recorder is off at every start. It came up as it was last left before.
