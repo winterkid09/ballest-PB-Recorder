@@ -9,8 +9,8 @@ Needs the next beta of the plugin manager.
 
 ### Added
 
-- **Show recorder status during gameplay**, at the top of the plugin's settings (on by default). Off: the recorder's icon and
-  status show only while the cursor is on screen, such as in the pause menu.
+- **Show recorder status during gameplay**, at the top of the plugin's settings (on by default). Off: the recorder's
+  status bar shows only while the cursor is on screen, such as in the pause menu.
 - **Show input overlay during gameplay** and **Show input overlay in recordings**, in the plugin's settings (both off by
   default): the game's input overlay on your screen, in the recordings, or in both. With only one of them on, the game's own
   overlay is hidden while you play if you have it on. The game's setting is never changed.
@@ -19,6 +19,10 @@ Needs the next beta of the plugin manager.
 
 ### Changed
 
+- The recorder's status and the menu are now one: the status is in the strip along the menu's top, and the collapsed menu is a
+  small bar with only the status and the arrow, just above the game's timer. In a map the menu collapses by itself when you
+  click into the game or use a controller. The bar never shows in recordings. A place you dragged the menu or the status to
+  before is not kept.
 - The log under **Debug** can show the recorder or the re-encoder by itself. Warnings are yellow and errors red, and **Last
   error** is now called **Current error**.
 - The log says much more: what each attempt is recorded with and is discarded for, how each recording and re-encode ended, and

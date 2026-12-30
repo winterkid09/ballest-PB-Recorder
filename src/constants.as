@@ -8,6 +8,12 @@ const float kControlWidth = 220;
 const float kEntryWidth = 66;       // a number box
 const float kUnitWidth = 46;        // the unit after it ("Mbps"): a column of its own
 const string kFont = "/Game/UI/Fonts/CocogoosePro.CocogoosePro";
+const float kMenuTop = 2;               // from the top of the screen: collapsed, the menu ends just above the game's timer
+// Any of these means the player picked up the controller.
+const array<Input::Key> kControllerKeys = {
+    Input::PadA, Input::PadB, Input::PadX, Input::PadY, Input::PadLB, Input::PadRB, Input::PadLT, Input::PadRT, Input::PadL3,
+    Input::PadR3, Input::PadView, Input::PadMenu, Input::PadUp, Input::PadDown, Input::PadLeft, Input::PadRight,
+    Input::PadStickUp, Input::PadStickDown, Input::PadStickLeft, Input::PadStickRight};
 // The colours of warnings and errors, #EBCB56 and #F95467 on screen.
 const float kWarningR = 0.8308f, kWarningG = 0.5972f, kWarningB = 0.0931f;
 const float kErrorR = 0.9473f, kErrorG = 0.0887f, kErrorB = 0.1356f;

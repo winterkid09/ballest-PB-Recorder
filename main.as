@@ -245,17 +245,18 @@ void Main()
 
     @footer = UI::AddFooterButton("PB recorder");
     @controls = UI::CreateWindow();
-    // Centred sideways, but hung from a fixed line near the top: the tabs differ in height, and a window centred
-    // up and down lands on a half pixel for one of them (its text, sliders and checkboxes then draw a pixel low). It
-    // also keeps the tab buttons from jumping when the tab changes. High enough that the Recorder tab with both of its
-    // sections open ends above the footer.
+    // Hung from the middle of the screen's top edge: collapsed, it is a bar that fits above the game's timer. The tabs
+    // differ in height, so a window centred up and down would move the tab buttons, and land on a half pixel for one of
+    // them (its text, sliders and checkboxes then draw a pixel low).
     controls.SetAnchor(0.5f, 0.0f);
-    controls.SetOffset(0, 100);
+    controls.SetOffset(0, kMenuTop);
     controls.SetPivot(0.5f, 0.0f);
     controls.SetBlocksClicks(true);
     controls.SetCornerRadius(10);        // matches the game's own card rounding
     controls.SetFont(kFont, "Semilight");
-    controls.handle = true;              // dragged by the strip along its top, whose chevron shrinks it
+    // The strip along its top has the recorder's status, drags the menu, and has the chevron that collapses it to a bar.
+    controls.ShowRecorderStatus(StatusWhenOff());
+    controls.collapsed = true;
     controls.StartHeader();
     UI::Text@ title = controls.AddText("PB Recorder", 22);
     title.SetWidth(210);
@@ -338,8 +339,9 @@ void Update(float dt)
     }
     SyncRecorderState();
 
+    FollowMenu();
     if (footer.Clicked()) open = !open;
-    if (closeButton.Clicked()) open = false;
+    if (closeButton.Clicked()) open = minimized = false;
     if (settingsTab.Clicked() && shownView != settingsView) ShowTab(settingsView);
     if (reencodeTab.Clicked() && shownView != reencodeView) ShowTab(reencodeView);
     for (uint i = 0; i < bottomRows.length(); i++)
@@ -410,7 +412,7 @@ void Update(float dt)
         SyncRecorderState();
         state = Recording::State();
     }
-    controls.visible = open;
+    ShowMenu();
     if (open)
     {
         const string problem = Recording::Problem();
@@ -425,6 +427,48 @@ void Update(float dt)
     if (open && shownView == debugView) UpdateDebugTab(dt);
     ReadLog();
     UI::SetCursorVisible(open);
+}
+
+// What the menu's status says while the recorder isn't running.
+string StatusWhenOff()
+{
+    return RecorderEnabled ? "starts in a map" : "recorder off";
+}
+
+// The menu's chevron, or a click on its bar, changed it since the last frame. In a map it also collapses by itself as soon
+// as the player goes back to the game: a click beside it, or anything on a controller.
+void FollowMenu()
+{
+    if (controls.visible && open == controls.collapsed)
+    {
+        open = !open;
+        minimized = !open;
+    }
+    if (open && Race::OnTrack() && !Plugins::ManagerShown() && BackToGame()) CollapseMenu();
+}
+
+void CollapseMenu()
+{
+    open = false;
+    minimized = true;
+}
+
+bool BackToGame()
+{
+    // (not on the footer button, which closes the menu when the click is let go)
+    if (Input::Pressed(Input::MouseLeft) && !controls.hovered && !footer.hovered) return true;
+    for (uint i = 0; i < kControllerKeys.length(); i++)
+        if (Input::Pressed(kControllerKeys[i])) return true;
+    return false;
+}
+
+// Collapsed, it is the recorder's status bar, which is there for as long as the recorder runs. With the recorder off, only
+// a menu that was collapsed rather than closed leaves its bar.
+void ShowMenu()
+{
+    controls.ShowRecorderStatus(StatusWhenOff());
+    controls.collapsed = !open;
+    controls.visible = open || minimized || Recording::State() != "off";
 }
 
 // "Single folder mode" was switched: new files follow it at once, the existing ones only if the player says so.

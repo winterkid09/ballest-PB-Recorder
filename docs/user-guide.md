@@ -24,11 +24,15 @@ To have the recorder enabled at every game start, turn on **Start recorder at ga
 plugin's page in the plugin manager's settings (footer, **plugins**, then the cog). Disabling the recorder in the window then
 lasts until the next launch.
 
-**Moving things**: drag the menu by the two lines along its top; the chevron beside them shrinks it to that strip and back.
-The recorder's status (its icon and "ready", "recording" and so on) can be dragged too, while the cursor is on screen. Both
-stay where you leave them. **reset** beside **window position** on this plugin's page in the plugin manager puts both back.
-Under it, turn off **Show recorder status during gameplay** to see the status only while the cursor is on screen, such as in
-the pause menu.
+**The menu and its bar**: the strip along the menu's top shows the recorder's status (its icon and "ready", "recording" and so
+on). The arrow beside it collapses the menu to a small bar with just the status, which sits above the game's timer while you
+play. A click on the bar opens the menu again. In a map, the menu also collapses by itself when you click into the game or
+use a controller. The bar is never in your recordings. It shows while the recorder runs; after collapsing the menu it also
+shows with the recorder off, while the cursor is on screen.
+
+Drag the menu by that strip, or the bar itself while the cursor is on screen: they share one place and stay where you leave
+them. **reset** beside **window position** on this plugin's page in the plugin manager puts them back. Under it, turn off
+**Show recorder status during gameplay** to see the bar only while the cursor is on screen, such as in the pause menu.
 
 ## Recorder tab
 
@@ -128,7 +132,7 @@ Top 10 and 100 GB for WR.
 
 ### Discard the recording early when
 
-Says when the run being recorded is dropped before it ends: its recording is thrown away, the status icon says "not
+Says when the run being recorded is dropped before it ends: its recording is thrown away, the status says "not
 recording", and the next run is recorded as usual. A finished run is never dropped. The host log says which of
 these stopped it, at what time and on which map.
 
@@ -305,7 +309,7 @@ An empty or relative output path (the **Output folder** setting) is resolved ben
 
 ## When something goes wrong
 
-The recorder icon at the bottom left of the screen, shown while the cursor is (pause to see it), turns **blocked** (red) when the attempt in progress is not being recorded (for
+The recorder's status, in the menu's top strip and on the bar above the timer, turns **blocked** (red) when the attempt in progress is not being recorded (for
 example when the recorder cannot keep up and drops to a lower resolution, or is still preparing), until the next
 attempt begins. It turns **degraded** (yellow) when an attempt is recorded but not cleanly: a quarter or more of
 its frames were dropped or late, so the video is less smooth and the audio glitches. When that goes on for about

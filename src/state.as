@@ -54,7 +54,8 @@ UI::Dropdown@ saveBox;
 UI::Image@ saveInfo;
 UI::Image@ saveIcon;                // what the Output criteria asks for, beside its dropdown
 UI::Button@ closeButton;
-bool open = false;
+bool open = false;                  // the whole menu is on screen
+bool minimized = false;             // it was collapsed, not closed: its bar stays, also with the recorder off
 
 UI::Button@ settingsTab;
 UI::Button@ reencodeTab;
@@ -66,7 +67,7 @@ const string kDefaultOutputFolder = "%USERPROFILE%\\Videos\\Ballest";
 
 // Shown on this plugin's own page of the host's Plugin Manager settings (cog icon), not in this window.
 // The first setting, so that it is listed right under the page's own "window position" row.
-[Setting name="Show recorder status during gameplay" description="Shows the recorder's icon and status over the game while you play. Off: only while the cursor is on screen, such as in the pause menu."]
+[Setting name="Show recorder status during gameplay" description="Shows the collapsed menu, a bar with the recorder's icon and status, over the game while you play. Off: only while the cursor is on screen, such as in the pause menu."]
 bool ShowStatusDuringGameplay = true;
 [Setting name="Output folder" description="Where recordings (and re-encodes) are saved."]
 string OutputFolder = kDefaultOutputFolder;
