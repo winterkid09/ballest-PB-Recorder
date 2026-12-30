@@ -2,7 +2,7 @@
 // Every source recording and the re-encodes made from it, on one card for each map (map-cards.as). The host keeps the list
 // (Recording::History...) across game starts; the cards are built again only when it says something changed, and the
 // progress of a re-encode is written into its card as it goes.
-const float kHistoryWidth = 960;        // the page's: its widest rows fit in it, so it is the same on every page
+const float kHistoryWidth = 1040;       // the page's: its widest rows fit in it, so it is the same on every page
 const uint kHistoryRows = 18;           // rows of text on a page, so the window never outgrows the screen
 const uint kHistoryReencodes = 3;       // the last re-encodes shown of one recording
 const float kHistoryTextWidth = 480;    // a problem's text wraps at it, so it doesn't make the window wider

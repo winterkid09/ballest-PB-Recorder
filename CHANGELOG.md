@@ -12,7 +12,7 @@ Needs beta 4 of the plugin manager, which the game offers first.
 - **History** has one card for each map, with all of its runs. The best run and the last one are open, a click opens the others.
   Each run has a box of its own with its files.
   Each Daily challenge has a card of its own, with your place on its leaderboard.
-- A map's card shows your place on its leaderboard, and **Improve** starts the map.
+- A map's card shows your place on its leaderboard, and **Play again** starts the map.
 - A search for your maps in **History**, which goes to the map's card.
 - Page buttons and a page number to type at the top of **History**, which stay in the same place on every page.
 - **Cancel active re-encodes upon new PB**, in the plugin's settings (on by default).

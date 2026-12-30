@@ -2,6 +2,7 @@
 // best time and the newest one are open, with their source and re-encodes; the others are one row each, which a click opens. history-tab.as makes the rows of an open run.
 const uint kMapRuns = 3;                // the other runs shown at a time under the best one
 const uint kSearchResults = 12;
+const uint kCardTitle = 24, kDailyCardTitle = 14;       // characters of a map's name on its card, so the row fits in the page's width
 const float kRunPadX = 8, kRunPadY = 4; // inside the box round a run
 const float kRunDark = 0.1f, kRunDarker = 0.2f;     // black over the card: this much darker
 const float kNavWidth = 52;             // a page number, and what follows it
@@ -17,6 +18,7 @@ class MapSpot
 {
     UI::Text@ text;
     uint run;
+    string label;
 }
 array<MapView@> mapViews;
 uint runOpened = 0;                     // the one opened beside the best and newest runs. Opening another closes it, so the page stays on the screen
@@ -28,7 +30,7 @@ UI::TextInput@ pageBox;
 bool pageTyping = false;
 array<MapSpot@> mapSpots;               // the places on the leaderboard on the page
 uint mapFound = 0;                      // a run on the map the search jumped to: its card has a frame
-bool mapStarting = false;               // the last "Improve" isn't in its map yet
+bool mapStarting = false;               // the last "Play again" isn't in its map yet
 
 class SearchResult
 {
@@ -162,7 +164,7 @@ void ShowSpot(MapSpot@ spot)
 {
     int players = 0;
     const int rank = Recording::MapRank(spot.run, players);
-    const string now = SpotText(rank, players);
+    const string place = SpotText(rank, players), now = place == "" ? "" : spot.label + place;
     if (now != spot.text.text) spot.text.text = now;
 }
 
@@ -245,17 +247,21 @@ void AddMapCard(MapCard@ map)
     if (mapFound != 0 && map.runs.find(mapFound) >= 0) controls.SetCardFrame(picture.card, 0, 0, 0.434f, 0.839f, 0.0f, 1.0f);
     const string daily = Recording::HistoryDaily(best.id);
     if (daily != "") controls.AddImage("host:achievement-daily.png", kHistoryIcon, kHistoryIcon);
-    controls.AddText(Shortened(best.map, kHistoryTitleLength), 17);
+    const string title = Shortened(best.map, daily == "" ? kCardTitle : kDailyCardTitle);
+    UI::Text@ name = controls.AddText(title, 17);
+    if (title != best.map) name.SetTooltip(best.map);
     if (daily != "") controls.AddText(DailyText(daily), 13).SetColor(0.6f, 0.6f, 0.6f, 1.0f);
     controls.AddSpace(0);
     MapSpot spot;
     @spot.text = controls.AddText("", 15);
     spot.text.SetTooltip(daily == "" ? "Your place on the leaderboard" : "Your place on this Daily's leaderboard");
     spot.run = best.id;
+    // (a Daily's map can be started from here once it is over)
+    const bool known = Recording::CanPlayMap(best.id);
+    spot.label = daily != "" && known ? "Final ranking: " : "Current ranking: ";
     ShowSpot(spot);
     mapSpots.insertLast(spot);
-    const bool known = Recording::CanPlayMap(best.id);
-    AddHistoryButton("Improve", kDoImprove, best.id);
+    AddHistoryButton("Play again", kDoImprove, best.id);
     UI::Button@ improve = historyButtons[historyButtons.length() - 1].button;
     improve.enabled = known;
     improve.SetTooltip(ImproveHint(daily, known));
@@ -350,7 +356,7 @@ void BuildHistory()
     historyVersion = version;
 }
 
-// "Improve": into the map, and the menu out of the way as soon as the game opens it. One that has to be downloaded first says so.
+// "Play again": into the map, and the menu out of the way as soon as the game opens it. One that has to be downloaded first says so.
 void Improve(uint run)
 {
     mapStarting = Recording::PlayMap(run, historyError);
