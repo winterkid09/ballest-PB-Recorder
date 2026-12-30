@@ -67,6 +67,11 @@ If the leaderboard can't be read, the recorder keeps asking during the run. When
 and Top 10 keep a PB faster than the Author time instead (any PB on a map without one), and the **Map intro** shows the
 run's time without an achievement.
 
+A Daily challenge has a leaderboard of its own, although its map is also in the hub or the workshop. In a Daily, WR, Top 10 and
+PB all mean that leaderboard: for the output criteria, for **The timer passes** and for how large a source is kept. Your PB is
+your best time in that Daily, so a run can be saved there that is slower than your best on the map. When your time in the
+Daily can't be read, a run counts as a PB. The medals are the map's.
+
 ### Long maps and full drives
 
 **Long maps**: on entering a map the recorder works out how long a saved run can be: the slowest time the **Output
@@ -227,6 +232,7 @@ all in the game's own font. It fades into the recording from the first moment, p
 the timer starts, so it adds no time. Long names go on in further lines at the same size. A re-encode cut into parts has the
 card in front of the first. It is gathered as a map loads, so a run recorded while the setting was off, or by an earlier
 version, has no intro. A top 10 run says its place, from "TOP 2" to "TOP 10".
+A run in a Daily challenge has a calendar icon before the map's name.
 
 A world record says "World Record", or "Former WR" when it has been beaten by the time the re-encode starts, also by yourself. The
 recorder asks the leaderboard for that each time; without an answer within ten seconds the card keeps "World Record". The date

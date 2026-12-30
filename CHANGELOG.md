@@ -8,6 +8,7 @@ versions follow [semantic versioning](https://semver.org).
 ### Added
 
 - The title card has the date of the run in its upper right corner, as 2026-12-28.
+- The title card of a run in the Daily challenge has a calendar icon before the map's name.
 - The title card says "Former WR" when you re-encode a world record that has been beaten since.
 
 ### Changed
@@ -15,6 +16,11 @@ versions follow [semantic versioning](https://semver.org).
 - The title card says "TOP 2" to "TOP 10" beside the icon of a top 10 run.
 - **Start recorder at game launch** off now means the recorder is off at every start. It came up as it was last left before.
 - New map folders open in File Explorer's **Details** view, sorted by name. Existing folders keep their view.
+
+### Fixed
+
+- In a Daily challenge, WR, Top 10 and PB go by the Daily's own leaderboard, for the **Output criteria**, **The timer
+  passes** and the sizes of kept sources. A run that was good only in the Daily could be discarded before.
 
 ## [1.0.2] - beta 3
 
