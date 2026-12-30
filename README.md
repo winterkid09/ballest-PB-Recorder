@@ -3,7 +3,7 @@
 A plugin for **Ballest of Them All** that records your runs and saves a video when you set a personal best. Recording
 goes on in the background; a run that isn't a PB leaves nothing behind.
 
-It needs its own build of the [Ballest plugin manager](https://github.com/winterkid09/ballest-plugin-manager), which
+It needs its own build of the [Ballest plugin manager](https://github.com/winterkid09/ballest-plugin-manager/tree/native-recording), which
 does the recording. No OBS or FFmpeg needed. It doesn't change physics, race times or what is sent to the leaderboards.
 
 ## Key features
@@ -108,7 +108,7 @@ tools/check.py             the checks that need no game or plugin manager
 ```
 
 Capturing, encoding and re-encoding are C++, in
-[`src/host/recorder`](https://github.com/winterkid09/ballest-plugin-manager/tree/main/src/host/recorder) of the plugin
+[`src/host/recorder`](https://github.com/winterkid09/ballest-plugin-manager/tree/native-recording/src/host/recorder) of the plugin
 manager.
 
 ## License

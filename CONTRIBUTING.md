@@ -11,7 +11,7 @@ so look through it first.
 
 ## Setting up
 
-The plugin runs only in the [plugin manager's recording build](https://github.com/winterkid09/ballest-plugin-manager), and
+The plugin runs only in the [plugin manager's recording build](https://github.com/winterkid09/ballest-plugin-manager/tree/native-recording), and
 its recording code is there too. Clone both next to each other:
 
 ```bash
