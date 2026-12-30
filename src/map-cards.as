@@ -5,8 +5,11 @@ const uint kSearchResults = 12;
 const uint kCardTitle = 24, kDailyCardTitle = 14;       // characters of a map's name on its card, so the row fits in the page's width
 const float kRunPadX = 8, kRunPadY = 4; // inside the box round a run
 const float kRunDark = 0.1f, kRunDarker = 0.2f;     // black over the card: this much darker
+const uint kClipTitle = 24;             // characters of a clip's name on its row
+const float kClipNameBox = 230;
 const float kNavWidth = 52;             // a page number, and what follows it
 const int kDoToggleRun = 20, kDoOlderRuns = 21, kDoNewerRuns = 22, kDoImprove = 24, kDoLock = 25, kDoToggleBest = 26;
+const int kDoRename = 27, kDoSaveName = 28, kDoKeepName = 29;
 
 // Where the player is in a map's other runs, until the game closes. `run` is any run on the map.
 class MapView
@@ -33,6 +36,9 @@ uint mapFound = 0;                      // a run on the map the search jumped to
 bool mapStarting = false;               // the last "Play again" isn't in its map yet
 uint mapAsked = 0, mapFailed = 0;       // the run it was for, and the one whose map could not be opened (its button is red)
 string mapProblem;                      // why
+uint clipRenaming = 0;                  // the clip whose name is being typed
+string clipTyped;                       // what the box has, for when the page is built again
+UI::TextInput@ clipBox;                 // null when it isn't on the page
 
 class SearchResult
 {
@@ -170,10 +176,43 @@ void ShowSpot(MapSpot@ spot)
     if (now != spot.text.text) spot.text.text = now;
 }
 
-// (only a clip can be of a run that never finished)
-string RunTimeText(Source@ source)
+// What a run is called: its time. A clip has a name, "Clip" until the player gives it one, and a time only when it finished.
+string RunTitle(bool clip, const string &in name, double seconds)
 {
-    return source.seconds <= 0 && Recording::HistoryClip(source.id) ? "Unfinished" : RunTime(source.seconds);
+    if (!clip) return RunTime(seconds);
+    const string title = name == "" ? "Clip" : name;
+    return seconds > 0 ? title + ", " + RunTime(seconds) : title;
+}
+
+// A clip's name, and in an open run "Rename" or the box to type one in: a closed one's row has no room for more.
+void AddClipName(uint run, bool open)
+{
+    if (open && clipRenaming == run)
+    {
+        @clipBox = controls.AddTextInput(kClipNameBox, "Clip", 15);
+        clipBox.clearOnSubmit = false;
+        clipBox.value = clipTyped;
+        AddHistoryButton("Save", kDoSaveName, run);
+        AddHistoryButton("Cancel", kDoKeepName, run);
+        return;
+    }
+    const string name = Recording::ClipName(run), title = Shortened(name == "" ? "Clip" : name, kClipTitle);
+    UI::Text@ text = controls.AddText(title, 15);
+    if (name != "" && title != name) text.SetTooltip(name);
+    if (open) AddHistoryButton("Rename", kDoRename, run);
+}
+
+void AskClipName(uint run)
+{
+    clipRenaming = run;
+    clipTyped = Recording::ClipName(run);
+}
+
+// Enter in the box, or "Save": an empty one makes it "Clip" again.
+void SaveClipName()
+{
+    Recording::RenameClip(clipRenaming, clipBox.typed);
+    clipRenaming = 0;
 }
 
 void AddRunIcon(Source@ source)
@@ -213,8 +252,13 @@ void AddCardRun(CardRun@ run, bool darker)
     const int box = controls.StartBox();
     controls.SetCardStyle(box, 0, 0, 0, darker ? kRunDarker : kRunDark, kRunPadX, kRunPadY);
     controls.SetCardFrame(box, 0, 0, 1, 1, 1, 0.3f);
-    UI::Text@ time = controls.AddText(RunTimeText(run.source), 15);
-    if (HasMoreDigits(run.source.seconds)) time.SetTooltip(Recording::TimeText(run.source.seconds, true));
+    const bool clip = Recording::HistoryClip(run.source.id);
+    if (clip) AddClipName(run.source.id, run.open);
+    if (!clip || run.source.seconds > 0)
+    {
+        UI::Text@ time = controls.AddText(RunTime(run.source.seconds), 15);
+        if (HasMoreDigits(run.source.seconds)) time.SetTooltip(Recording::TimeText(run.source.seconds, true));
+    }
     AddRunIcon(run.source);
     controls.AddText(DateText(run.source.recorded), 13).SetColor(0.6f, 0.6f, 0.6f, 1.0f);
     controls.AddSpace(0);
@@ -331,6 +375,7 @@ void BuildHistory()
     historyProgress.resize(0);
     historyPictures.resize(0);
     mapSpots.resize(0);
+    @clipBox = null;
     controls.ClearView(historyView);
     array<uint>@ maps = Recording::HistoryMaps();
     FindPages(maps, version);

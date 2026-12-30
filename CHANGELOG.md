@@ -21,7 +21,8 @@ Needs beta 4 of the plugin manager, which the game offers first.
   that a new PB or you cancel.
 - A lock beside every source and re-encode: a locked one can't be deleted or cancelled, and a new PB doesn't cancel it.
 - **Clip keybinding**, on the **Recorder** tab: a key or controller button that saves the run you are on, PB or not. Nothing discards
-  that run any more, and its source recording is always kept. Clips have an icon of their own, a pair of scissors.
+  that run any more, and its source recording is always kept. Clips have an icon of their own, a pair of scissors,
+  and **Rename** in **History** gives them a name.
 - **History**: a button beside each file plays it in a window over the game. Drag it anywhere, it snaps to edges and corners, and
   resize it from any side, always in the video's shape. It can stay open while you play: on the same map it starts over with every
   run and is at 00:00.000 when your timer is, so you see how you are doing against that run. It never shows in recordings.

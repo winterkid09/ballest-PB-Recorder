@@ -62,7 +62,7 @@ class Source
 
     string Title()
     {
-        return Shortened(map, kHistoryTitleLength) + " (" + RunTimeText(this) + ")";
+        return Shortened(map, kHistoryTitleLength) + " (" + RunTitle(Recording::HistoryClip(id), Recording::ClipName(id), seconds) + ")";
     }
 
     string Details()
@@ -461,6 +461,9 @@ void UpdateHistory(float dt)
         mapFound = 0;
         historyDelete = action == kDoAskDelete && historyDelete != id ? id : 0;     // any other click takes the question away
     }
+    const bool named = action < 0 && clipBox !is null && clipBox.Submitted();
+    if (action == kDoSaveName && clipBox !is null || named) SaveClipName();
+    else if (action >= 0) clipRenaming = 0;         // (any other click leaves the name as it was)
     if (action == kDoShowFile) Recording::ShowHistoryFile(id);
     else if (action == kDoPlay) PlayFile(id);
     else if (action == kDoSaveSource) Recording::SaveSource(id);
@@ -477,15 +480,18 @@ void UpdateHistory(float dt)
     else if (action == kDoOlderRuns || action == kDoNewerRuns) TurnRuns(id, action == kDoOlderRuns);
     else if (action == kDoLock) Recording::LockHistory(id, !Recording::HistoryLocked(id));
     else if (action == kDoImprove) Improve(id);
+    else if (action == kDoRename) AskClipName(id);
     else if (action == kDoAgain && OpenAgainForm(id)) return;
-    const bool typing = searchBox !is null && searchBox.focused;
-    // (not under the maps found: that would take what is typed away)
+    const bool typing = searchBox !is null && searchBox.focused, naming = clipBox !is null && clipBox.focused;
+    if (clipBox !is null && clipRenaming != 0 && action != kDoRename) clipTyped = clipBox.typed;
+    // (not under the maps found, nor while a clip's name is typed: that would take what is typed away)
     const bool turned = TurnToTyped();
     if (turned) mapFound = 0;
-    if (action >= 0 || turned || Recording::HistoryVersion() != historyVersion && !Searching() && !pageTyping)
+    if (action >= 0 || turned || named || Recording::HistoryVersion() != historyVersion && !Searching() && !pageTyping && !naming)
     {
         BuildHistory();
-        if (typing && searchBox !is null) searchBox.Focus();
+        if (action == kDoRename && clipBox !is null) clipBox.Focus();
+        else if (typing && searchBox !is null) searchBox.Focus();
         return;
     }
     UpdateSearch();
@@ -633,6 +639,7 @@ void UpdateAgainForm()
 void ShowHistory()
 {
     historyDelete = 0;
+    clipRenaming = 0;
     ShowTab(historyView);
     BuildHistory();
 }

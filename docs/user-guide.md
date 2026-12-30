@@ -87,6 +87,8 @@ Press it during a run, or its countdown, and the status says "saving clip" until
   is always kept, whatever **Discard source recording when** says, until you delete it in the **History** tab.
 - Its re-encodes open with a pair of scissors on the title card, and the **History** tab shows them too. One that is a PB as
   well shows both there.
+- In the **History** tab it is called "Clip", with its time if you crossed the goal. **Rename**, in the open run, gives it a name
+  of yours: type it and press Enter. An empty name and **Save** make it "Clip" again. Its files keep their names.
 - If the game's resolution changes during the run, or its window can't be captured any more, the clip is saved up to there.
 
 A run that is not being recorded can't become a clip: one already discarded early, or one that finished without being
