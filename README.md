@@ -91,6 +91,7 @@ then the cog):
 | Re-encoder behavior during gameplay | Pause re-encoder | Or **Slow down re-encoder**, which goes on during runs |
 | Prefer re-encoding from memory buffer | On | Doesn't write a source to disk if it would be deleted anyway |
 | Map intro | On | The card in front of each re-encode |
+| Slower run's source after a new PB | Use discard setting | What happens to a slower run's source when a new PB cancels its re-encode. Or **Always keep** or **Always delete** |
 | Input overlay behavior | Use game setting | Or **Show only during gameplay**, which can add a little display delay, or **Show only in recordings** |
 
 The plugin reads no environment variables. The ones for building and testing are in [CONTRIBUTING.md](CONTRIBUTING.md).
@@ -106,7 +107,8 @@ src/
   state.as                 widgets, plugin settings and current choices
   recorder-tab.as          the Recorder tab and its Auto choices
   reencoder-tab.as         the Re-encoder tab and the size prediction
-  history-tab.as           the History tab
+  history-tab.as           the History tab: a run's files, and what its buttons do
+  map-cards.as             the History tab's cards, one for each map, and the search
   clips.as                 the clip key
   recorder-sections.as     the Recorder tab's sections: sources to discard, discarding early
   debug-tab.as             the Debug tab

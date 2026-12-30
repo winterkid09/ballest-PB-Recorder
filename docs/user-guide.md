@@ -282,11 +282,23 @@ until a picture is on screen, so choose another option if the game feels slower 
 
 ## History tab
 
-**History**, at the bottom left of every tab, lists every run that still has a file, newest first, with the re-encodes made from its source recording.
+**History**, at the bottom left of every tab, has a card for every map with a recorded run that still has a file, the map you raced last first.
 It is kept across game starts, for the last 200 recordings.
 
-- Each run shows its title card (the [map intro](#map-intro), also when that is off), the map and date, the run's time and the
-  icon of the best thing the run achieved, as in **Discard source recording when**. A run in the top 10 has its place, **#2** to **#10**. A run without a card shows its first frame.
+- Your best run on the map is open, with its source recording and the re-encodes made from it. The others are one line each: the arrow in
+  front of a run opens or closes it. The three newest are shown, and a button under them shows the rest.
+- At the top right of a card is your place on the map's leaderboard, such as **#37 of 1,204**. It is looked up again every few
+  minutes and after a new PB. Maps without a leaderboard show nothing there. In a daily challenge it is still the map's own leaderboard.
+- **Improve** starts the map. One you don't have any more is downloaded first. It is greyed out for runs of an earlier version while it isn't known which
+  map they are on: that is found by your best time on it, or when you enter the map again.
+- The **magnifying glass** at the top right searches your maps by name. Click one, or press Enter for the first, to go to its card.
+- When you set a new PB, the re-encodes of your slower runs on that map are cancelled, so only the best one is made. A slower
+  run's source is then kept or deleted as **Discard source recording when** says, or always kept or always deleted: choose with
+  **Slower run's source after a new PB** on this plugin's page in the plugin manager. Re-encodes you started yourself (**+** or **Try
+  again**) go on, and so do those of runs on another leaderboard, such as a daily challenge's.
+- The **lock** beside a source or re-encode keeps it: it can't be deleted, its re-encode can't be cancelled, and a new PB doesn't cancel it. A locked source is
+  not deleted after its re-encode either. Yellow is locked; click it again to unlock.
+- Each run shows the icon of the best thing it achieved, as in **Discard source recording when**, its time and the date. The picture is the best run's title card (the [map intro](#map-intro), also when that is off). A run in the top 10 has its place, **#2** to **#10**. A run without a card shows its first frame.
 - Hold the mouse over the picture to play about 30 frames from the whole run. They are made in the background the first time the
   run is listed, never during a race, so they can take a moment.
 - Runs recorded before the recorder kept track of what they achieved have no icon, and older top 10 runs a plain **10**.
@@ -302,6 +314,7 @@ It is kept across game starts, for the last 200 recordings.
   re-encode still needs it. When the last file of a run is gone, the run leaves the list.
 - Re-encodes are made one at a time. The pause button on the one under way stops it where it is, and the ones queued at that
   moment wait with it. A new re-encode, or a new run's, doesn't: it starts at once.
+- Re-encodes are listed in the order they were finished, then in the order they will be made.
 - The play button resumes a paused re-encode, or starts a queued one now. The one it takes the turn from is paused, and goes on
   by itself afterwards; one you paused yourself waits until you press play, also after you restart the game.
 - A paused re-encode keeps what it needs in memory. If you close the game, or memory runs short, a **(CPU) AV1** one goes on

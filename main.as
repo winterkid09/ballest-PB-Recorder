@@ -283,6 +283,8 @@ void Main()
     historyView = controls.StartView();
     againView = controls.StartView();
     BuildAgainForm();
+    searchView = controls.StartView();
+    BuildSearch();
 
     debugView = controls.StartView();
     BuildDebugTab();
@@ -341,6 +343,7 @@ void Update(float dt)
     SyncRecorderState();
     PollClipKey();
 
+    FollowImprove();
     FollowMenu();
     if (!open || shownView != settingsView) StopListening();
     if (footer.Clicked()) open = !open;
@@ -358,6 +361,7 @@ void Update(float dt)
         if (history && shownView != historyView)
         {
             historyError = "";
+            mapFound = 0;
             ShowHistory();
             break;                  // (it makes its row anew)
         }
@@ -431,6 +435,7 @@ void Update(float dt)
     }
     if (open && shownView == historyView) UpdateHistory(dt);
     if (open && shownView == againView) UpdateAgainForm();
+    if (open && shownView == searchView) UpdateSearch();
     if (open && shownView == debugView) UpdateDebugTab(dt);
     ReadLog();
     UI::SetCursorVisible(open);
@@ -541,6 +546,7 @@ void OnSettingsChanged()
     Recording::ShowInputOverlay(InputOverlayBehavior == "Show only during gameplay", InputOverlayBehavior == "Show only in recordings");
     Recording::ShowStatusDuringGameplay(ShowStatusDuringGameplay);
     Recording::SetSingleFolder(SingleFolderMode);
+    Recording::SetSlowerSources(SlowerRunSource == "Always keep" ? "keep" : SlowerRunSource == "Always delete" ? "delete" : "rules");
     if (SingleFolderMode != singleFolderSeen) AskToMove();
     // Tells the re-encodes already queued or running what to do during runs, with the recorder off too. The first
     // Update() does it at launch.

@@ -8,4 +8,4 @@ description = "Records your runs and saves a video when you set a personal best.
 
 [script]
 # Compiled together, in this order. On one line: the plugin manager reads no longer lists.
-files = ["src/constants.as", "src/controls.as", "src/state.as", "src/recorder-tab.as", "src/reencoder-tab.as", "src/history-tab.as", "src/clips.as", "src/recorder-sections.as", "src/debug-tab.as", "main.as"]
+files = ["src/constants.as", "src/controls.as", "src/state.as", "src/recorder-tab.as", "src/reencoder-tab.as", "src/history-tab.as", "src/map-cards.as", "src/clips.as", "src/recorder-sections.as", "src/debug-tab.as", "main.as"]

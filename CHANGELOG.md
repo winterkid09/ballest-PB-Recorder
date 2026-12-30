@@ -3,10 +3,18 @@
 What changes for players, newest first. The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the
 versions follow [semantic versioning](https://semver.org).
 
-## [Unreleased]
+## [Unreleased] - beta 4
+
+Needs beta 4 of the plugin manager, which the game offers first.
 
 ### Added
 
+- **History** has one card for each map, with all of its runs. The best run is open, a click opens the others.
+- A map's card shows your place on its leaderboard, and **Improve** starts the map.
+- A search for your maps in **History**, which goes to the map's card.
+- **Slower run's source after a new PB**, in the plugin's settings: keep or delete the source of a slower run whose re-encode a
+  new PB cancels, or go by **Discard source recording when** (the default).
+- A lock beside every source and re-encode: a locked one can't be deleted or cancelled, and a new PB doesn't cancel it.
 - **Clip key**, on the **Recorder** tab: a key or controller button that saves the run you are on, PB or not. Nothing discards
   that run any more, and its source recording is always kept. Clips have an icon of their own, a pair of scissors.
 - The title card has the date of the run in its upper right corner, as 2026-12-28.
@@ -15,6 +23,9 @@ versions follow [semantic versioning](https://semver.org).
 
 ### Changed
 
+- A new PB cancels the re-encodes of your slower runs on that map, so only the best one is made. Those you started yourself and
+  locked ones go on.
+- A re-encode that is moved ahead in the queue moves up in **History** too.
 - The title card says "TOP 2" to "TOP 10" beside the icon of a top 10 run.
 - **Start recorder at game launch** off now means the recorder is off at every start. It came up as it was last left before.
 - New map folders open in File Explorer's **Details** view, sorted by name. Existing folders keep their view.
