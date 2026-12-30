@@ -75,6 +75,8 @@ then the cog):
 
 | Setting | Default | What it does |
 | --- | --- | --- |
+| Show recorder status during gameplay | On | The bar with the recorder's status above the timer |
+| Allow moving the PB recorder menu | Off | Drag the menu and its bar anywhere, instead of always above the timer |
 | Output folder | `%USERPROFILE%\Videos\Ballest` | Where recordings and re-encodes are saved |
 | Single folder mode | Off | Saves every file directly in the output folder, without a folder for each map |
 | Memory usage ceiling | 90% | How full the PC's memory may get with Auto's buffer (50 to 95) |

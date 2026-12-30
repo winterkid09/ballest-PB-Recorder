@@ -13,7 +13,7 @@ Everything PB Recorder does, tab by tab. For installing it and a first recording
 
 ## Turning the recorder on
 
-Open **PB recorder** in the footer (or close it with the **x** at the window's top right). The switch at the bottom right of every
+Open **PB recorder** in the footer (or put it away with the button at the window's top right). The switch at the bottom right of every
 tab turns the recorder on (green, **Active**) and off (red, **Inactive**). It keeps its position when the game closes. Active, the
 recorder starts when you enter a map, stops the moment you return to the main menu and goes on again on the next map. Stopping,
 whether with the switch or by leaving the map, discards an unfinished attempt. A re-encode already queued or running carries on.
@@ -27,12 +27,17 @@ lasts until the next launch.
 **The menu and its bar**: the strip along the menu's top shows the recorder's status (its icon and "ready", "recording" and so
 on). The arrow beside it collapses the menu to a small bar with just the status, which sits above the game's timer while you
 play. A click on the bar opens the menu again. In a map, the menu also collapses by itself when you click into the game or
-use a controller. The bar is never in your recordings. It shows while the recorder runs; after collapsing the menu it also
-shows with the recorder off, while the cursor is on screen.
+use a controller; in the main menu, a click beside it closes it. The bar is never in your recordings. It shows while the
+recorder runs; after collapsing the menu it also shows with the recorder off, while the cursor is on screen.
 
-Drag the menu by that strip, or the bar itself while the cursor is on screen: they share one place and stay where you leave
-them. **reset** beside **window position** on this plugin's page in the plugin manager puts them back. Under it, turn off
-**Show recorder status during gameplay** to see the bar only while the cursor is on screen, such as in the pause menu.
+Two settings on this plugin's page in the plugin manager change that:
+
+- **Show recorder status during gameplay** (on). Then the yellow **-** at the menu's top right minimizes it to the bar. Off, there
+  is a red **x** instead, which closes the menu without leaving a bar. The strip has no status, and the arrow still collapses
+  the menu to a bar, shown only while the cursor is on screen.
+- **Allow moving the PB recorder menu** (off). Off, the menu and its bar are always above the timer. On, drag the menu by the
+  strip, or the bar itself while the cursor is on screen: they share one place and stay where you leave them. At the bottom of
+  the screen the menu opens upwards, with the arrow at its bottom. **reset** beside **window position** puts them back.
 
 ## Recorder tab
 
@@ -147,7 +152,8 @@ these stopped it, at what time and on which map.
   is faster (only personal bests are saved). A changed criterion counts from the next run. The box beside it shows the time
   in use on the map you are in. Type another there, in seconds (`83.5`) or minutes:seconds (`1:23.5`), to make it **Custom**.
   `--:--.---` means there is no limit: at the main menu, and on a map without that time, such as PB before your first finish. A WR or
-  Top 10 time that can't be read from the leaderboard doesn't end a run either.
+  Top 10 time that can't be read from the leaderboard doesn't end a run either. A yellow line under it warns when the time is
+  below what the **Output criteria** asks for on this map: a run in between is thrown away although you wanted it saved.
 
 ## Re-encoder tab
 
@@ -237,9 +243,9 @@ is never changed: it counts again with **Use game setting**, or when PB Recorder
 The overlay is where the game would show it, and can't be moved. In a recording it is part of the picture, so it can't be
 taken out of a video afterwards or put into an older one.
 
-**Show only during gameplay** works with the recorder off too. The overlay is then a small window over the game, like the
-recorder's status. Such a window can add a few milliseconds until a picture is on screen, so choose another option if the game
-feels slower to react.
+With the recorder off, **Show only during gameplay** shows the game's own overlay, since there is no recording to keep it out of.
+With it on, the overlay is a small window over the game, like the recorder's status. Such a window can add a few milliseconds
+until a picture is on screen, so choose another option if the game feels slower to react.
 
 ## History tab
 
@@ -253,17 +259,23 @@ It is kept across game starts, for the last 200 recordings.
 - Runs recorded before the recorder kept track of what they achieved have no icon, and older top 10 runs a plain **10**.
 - **Re-enc** is a re-encode. A file that was deleted, or never saved, is struck through. Sizes are green under 1 GB,
   orange under 10 GB and red from there on.
-- **Show in folder** opens the folder the run's files are in.
+- The run's time is cut off after the thousandths, as in the game. Hold the mouse over it for all 15 decimals (runs recorded
+  before these were kept have none).
+- Next to the source's size is how many frames are missing from it, such as "443 frames dropped (34%)": yellow above 2%. Runs
+  recorded before this was counted, and those without any, say nothing. A frame that repeats because the game itself drew no new
+  one isn't counted.
+- The **folder** in front of a source or re-encode shows its file in File Explorer.
 - The **trash can** beside a source or re-encode deletes its file for good, after asking once. A source's is off while a
   re-encode still needs it. When the last file of a run is gone, the run leaves the list.
-- Re-encodes are made one at a time. The pause button on the one under way stops it where it is, and queued ones wait with it.
+- Re-encodes are made one at a time. The pause button on the one under way stops it where it is, and the ones queued at that
+  moment wait with it. A new re-encode, or a new run's, doesn't: it starts at once.
 - The play button resumes a paused re-encode, or starts a queued one now. The one it takes the turn from is paused, and goes on
   by itself afterwards; one you paused yourself waits until you press play, also after you restart the game.
 - A paused re-encode keeps what it needs in memory. If you close the game, or memory runs short, the file it was making is
   started over, and only finished parts and tries are kept.
 - The trash can on a queued or paused re-encode cancels it. Its source recording is kept.
 - The plus button (**+**) makes another re-encode with other settings, while the source is on disk or in memory. Its button says
-  **Add to queue** instead of **Start re-encode** while another one is under way or paused: the new one waits its turn. The source is
+  **Add to queue** instead of **Start re-encode** while another one is under way: the new one waits its turn. The source is
   kept, unless an earlier re-encode still waiting was set to delete it: it is deleted after the last one.
 - **Save source to disk** is there for a source that is only in memory (**Prefer re-encoding from memory buffer**).
   Once it is saved the game can be closed, and the re-encode is done at the next start. The saved source is kept, whatever
@@ -275,9 +287,9 @@ Re-encodes that were waiting or under way when the game closed go on at the next
 that were finished are kept, and so are the finished fit attempts at the file being made: only the attempt under way is
 started over.
 
-Quitting with a re-encode under way or waiting asks first: finish it and then close the game, close now, or go back to
-the game. A source that is only in memory, or still being written, is put on disk before the game closes, whether or not a
-re-encode is running. When that takes a while, a small window says so.
+Closing the game never asks about re-encodes: they are stopped, and go on at the next start (one you had paused stays paused).
+A source that is only in memory, or still being written, is put on disk before the game closes, whether or not a re-encode is
+running. When that takes a while, a small window says so. Only if a recording can't be saved does the game ask before closing.
 
 ## Debug
 
@@ -300,7 +312,8 @@ Recordings default to your Windows Videos folder under `Ballest`, in a folder fo
 
 The last two parts say what made the file: `HW` is the graphics card's video encoder and `SW` is the processor or PyroWave, followed
 by `H264`, `H265`, `AV1` or `PYW` (PyroWave). If you get the same time on a map twice, the later run has ` (2)` after the player's
-name, in all its files. Nothing is ever overwritten, and videos from before these names keep the ones they have.
+name, in all its files. The time has all 15
+decimals the game counts, such as `0-00-52.612345678901234`. Nothing is ever overwritten, and videos from before these names keep the ones they have.
 
 With **Single folder mode** on, in the plugin's settings under **Output folder**, there are no map folders: every file goes
 directly into the output folder. When you switch it on or off, a question asks whether to move the files that are already

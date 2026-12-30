@@ -67,8 +67,10 @@ const string kDefaultOutputFolder = "%USERPROFILE%\\Videos\\Ballest";
 
 // Shown on this plugin's own page of the host's Plugin Manager settings (cog icon), not in this window.
 // The first setting, so that it is listed right under the page's own "window position" row.
-[Setting name="Show recorder status during gameplay" description="Shows the collapsed menu, a bar with the recorder's icon and status, over the game while you play. Off: only while the cursor is on screen, such as in the pause menu."]
+[Setting name="Show recorder status during gameplay" description="Shows the collapsed menu, a bar with the recorder's icon and status, over the game while you play. Off: the bar has no status, is only there after you collapse the menu with its arrow, and only while the cursor is on screen."]
 bool ShowStatusDuringGameplay = true;
+[Setting name="Allow moving the PB recorder menu" description="Off: the menu, and the bar it collapses to, always stay above the timer. On: drag them anywhere by the strip along the top. At the bottom of the screen the menu opens upwards."]
+bool AllowMovingMenu = false;
 [Setting name="Output folder" description="Where recordings (and re-encodes) are saved."]
 string OutputFolder = kDefaultOutputFolder;
 [Setting name="Single folder mode" description="Saves every file directly in the output folder, instead of in a folder for each map. Asks whether to move the files that are already there."]

@@ -10,7 +10,7 @@ const float kHistorySlideSeconds = 0.2;     // each of about 30 frames shown the
 const float kHistoryLabelWidth = 80;    // "Source:" and "Re-enc:", so what follows them lines up
 const uint kHistoryTitleLength = 48;    // characters of a map's name shown
 const float kHistoryIcon = 24, kHistoryTrash = 28;    // (as tall as the buttons beside it)
-const int kDoShowFolder = 0, kDoSaveSource = 1, kDoAgain = 2, kDoRetry = 4, kDoOlder = 5, kDoNewer = 6;
+const int kDoShowFile = 0, kDoSaveSource = 1, kDoAgain = 2, kDoRetry = 4, kDoOlder = 5, kDoNewer = 6;
 const int kDoAskDelete = 7, kDoDeleteSource = 8, kDoDeleteReencode = 9, kDoKeep = 10, kDoSwitch = 11, kDoCancel = 12, kDoPause = 13;
 
 class HistoryButton
@@ -81,10 +81,11 @@ string VideoText(int height, int fps, string codec)
     return "" + height + "p, " + fps + " fps, " + codec;
 }
 
-// A race time: "00:27.184", or "1:02:03.004" from an hour up.
+// A race time as the game shows it, the digits after the thousandths left out: "00:27.184", or "1:02:03.004" from an hour up.
+// (Times kept by earlier versions have three decimals, which a number can fall just short of.)
 string RunTime(double seconds)
 {
-    int ms = int(Math::floor(seconds * 1000.0 + 0.5));
+    int ms = int(Math::floor(seconds * 1000.0 + 0.0001));
     int h = ms / 3600000, m = ms / 60000 % 60, s = ms / 1000 % 60;
     string rest = TwoDigits(s) + "." + (ms % 1000 < 100 ? "0" : "") + TwoDigits(ms % 1000);
     return h > 0 ? "" + h + ":" + TwoDigits(m) + ":" + rest : TwoDigits(m) + ":" + rest;
@@ -103,6 +104,23 @@ string DateText(const string &in recorded)
     const string ending = teen ? "th" : day % 10 == 1 ? "st" : day % 10 == 2 ? "nd" : day % 10 == 3 ? "rd" : "th";
     return months[month - 1] + " " + day + ending + ", " + recorded.substr(0, 4) + " @ " + (hour % 12 == 0 ? 12 : hour % 12)
         + recorded.substr(13, 3) + (hour < 12 ? "AM" : "PM");
+}
+
+// Whether the time has more to it than RunTime shows: not one that an earlier version kept.
+bool HasMoreDigits(double seconds)
+{
+    const double ms = seconds * 1000.0;
+    return Math::abs(ms - Math::floor(ms + 0.5)) > 0.000001;
+}
+
+// The recording's missing frames: "443 frames dropped (17%)", or "" when there are none or it isn't known.
+string DroppedText(int dropped, int frames)
+{
+    if (dropped <= 0 || frames <= 0) return "";
+    const double share = 100.0 * double(dropped) / double(frames);
+    const int tenths = int(Math::floor(share * 10.0 + 0.5));
+    const string percent = tenths >= 100 ? "" + int(Math::floor(share + 0.5)) : tenths == 0 ? "under 0.1" : "" + tenths / 10 + "." + tenths % 10;
+    return "" + dropped + (dropped == 1 ? " frame" : " frames") + " dropped (" + percent + "%)";
 }
 
 string Size(double megabytes)
@@ -195,10 +213,13 @@ void ColorSize(UI::Text@ text, double megabytes)
 
 // A row's name, what the file is and its size, then the state when there is one to tell; the row's buttons follow. Once the
 // file is gone, or when it was never saved, what it was is struck through and has no size.
-UI::Text@ AddHistoryRow(const string &in name, const string &in details, double megabytes, int files, const string &in state,
-                        const string &in status)
+// `file` is the source or re-encode whose file the folder in front shows, 0 when it has none.
+UI::Text@ AddHistoryRow(uint file, const string &in name, const string &in details, double megabytes, int files, const string &in state,
+                        const string &in status, const string &in dropped = "", bool manyDropped = false)
 {
     const bool gone = state == "removed" || state == "lost", sized = megabytes > 0 && !gone;
+    if (file != 0) AddHistoryIcon("folder", "Show in folder", kDoShowFile, file);
+    else controls.AddSpace(kHistoryTrash);
     UI::Text@ label = controls.AddText(name, 14);
     label.SetWidth(kHistoryLabelWidth);
     ColorHistory(label, state);
@@ -208,6 +229,13 @@ UI::Text@ AddHistoryRow(const string &in name, const string &in details, double 
         UI::Text@ size = controls.AddText(Size(megabytes) + (files > 1 ? " in " + files + " files" : ""), 13);
         size.SetGapBefore(5);
         ColorSize(size, megabytes);
+    }
+    if (dropped != "")
+    {
+        UI::Text@ text = controls.AddText(dropped, 13);
+        text.SetGapBefore(12);
+        if (manyDropped) text.SetColor(kWarningR, kWarningG, kWarningB, 1);
+        else text.SetColor(0.6f, 0.6f, 0.6f, 1.0f);
     }
     controls.AddSpace(0);
     if (status.length() == 0) return null;
@@ -230,7 +258,7 @@ bool StillNeeded(const array<uint>@ reencodes)
     return false;
 }
 
-// A square button with a picture: "trash", "plus", "play" or "pause".
+// A square button with a picture: "folder", "trash", "plus", "play" or "pause".
 void AddHistoryIcon(const string &in icon, const string &in tooltip, int action, uint id, bool enabled = true)
 {
     HistoryButton entry;
@@ -280,14 +308,6 @@ uint WithFiles(Source@ source, const array<uint>@ reencodes)
     return count;
 }
 
-// Whether a re-encode other than this one has its turn.
-bool AnotherRuns(uint id)
-{
-    uint running = 0;
-    int percent = 0, part = 0, parts = 0, attempt = 0;
-    return Recording::ReencodeProgress(running, percent, part, parts, attempt) && running != id;
-}
-
 // The re-encodes a card shows: every one with a file or still to be made, and of the others only as many of the latest as
 // make it kHistoryReencodes.
 array<uint> ShownReencodes(const array<uint>@ reencodes)
@@ -333,8 +353,8 @@ string WithPlace(const string &in achievement, int rank)
     return achievement == "top10" && rank >= 2 && rank <= 10 ? achievement + "-" + rank : achievement;
 }
 
-// One recording and its re-encodes, beside its title card. "Show in folder" is on the recording's own row, the plus for a new
-// re-encode on the first row under it, and a trash can at the end of every row with a file or a re-encode still to be made. The
+// One recording and its re-encodes, beside its title card. Each row with a file starts with a folder that shows it, the plus for a new
+// re-encode is on the first row under it, and a trash can at the end of every row with a file or a re-encode still to be made. The
 // one under way has a pause button where the others have the one that starts them.
 void AddHistoryCard(Source@ source, const array<uint>@ reencodes)
 {
@@ -347,15 +367,18 @@ void AddHistoryCard(Source@ source, const array<uint>@ reencodes)
     controls.AddText("|", 17).SetGapBefore(8);
     controls.AddText(DateText(source.recorded), 14).SetGapBefore(8);
     controls.AddSpace(0);
-    controls.AddText(RunTime(source.seconds), 15);
+    UI::Text@ time = controls.AddText(RunTime(source.seconds), 15);
+    if (HasMoreDigits(source.seconds)) time.SetTooltip(Recording::TimeText(source.seconds, true));
     const string achievement = Recording::HistoryAchievement(source.id);
     if (kKeepKeys.find(achievement) >= 0) AddAchievementIcon(WithPlace(achievement, Recording::HistoryRank(source.id)), kHistoryIcon);
     controls.NewRow();
     const uint withFiles = WithFiles(source, reencodes);
     const string sourceName = "source recording", reencodeName = "re-encode";
-    AddHistoryRow("Source:", source.Details(), source.megabytes, 1, source.state, SourceStateText(source.state));
+    int dropped = 0, frames = 0;
+    Recording::HistoryDropped(source.id, dropped, frames);
+    AddHistoryRow(source.state == "disk" ? source.id : 0, "Source:", source.Details(), source.megabytes, 1, source.state,
+                  SourceStateText(source.state), DroppedText(dropped, frames), dropped * 50 > frames);
     if (source.state == "memory") AddHistoryButton("Save source to disk", kDoSaveSource, source.id);
-    if (withFiles > 0) AddHistoryButton("Show in folder", kDoShowFolder, source.id);
     if (source.state == "disk") AddDeleteButton(source.id, sourceName, StillNeeded(reencodes));
     controls.NewRow();
     if (source.state == "disk") AddDeleteQuestion(source.id, sourceName, kDoDeleteSource, withFiles == 1);
@@ -370,7 +393,7 @@ void AddHistoryCard(Source@ source, const array<uint>@ reencodes)
         double megabytes = 0;
         if (!Recording::HistoryReencode(shown[i], status, path, files, megabytes, problem)) continue;
         const bool there = path.length() > 0;
-        UI::Text@ text = AddHistoryRow("Re-enc:", ReencodeSettingsText(shown[i]), there ? megabytes : 0, files,
+        UI::Text@ text = AddHistoryRow(there ? shown[i] : 0, "Re-enc:", ReencodeSettingsText(shown[i]), there ? megabytes : 0, files,
                                        status == "finished" && !there ? "removed" : status,
                                        status == "finished" ? "" : ReencodeStateText(shown[i], status));
         if (status != "finished" && status != "failed")
@@ -382,7 +405,7 @@ void AddHistoryCard(Source@ source, const array<uint>@ reencodes)
         }
         const bool stopped = status == "stopped", waits = stopped || status == "queued", runs = status == "running" || status == "paused";
         if (waits) AddHistoryIcon("play", stopped ? "Resume this re-encode" : "Start this re-encode now", kDoSwitch, shown[i]);
-        if (runs) AddHistoryIcon("pause", "Pause this re-encode. Queued ones wait too, unless you start one.", kDoPause, shown[i]);
+        if (runs) AddHistoryIcon("pause", "Pause this re-encode. Those queued now wait too, new ones do not.", kDoPause, shown[i]);
         if (status == "failed" && source.Available()) AddHistoryButton("Try again", kDoRetry, shown[i]);
         if (again) AddHistoryIcon("plus", plusTooltip, kDoAgain, source.id);
         again = false;
@@ -391,12 +414,13 @@ void AddHistoryCard(Source@ source, const array<uint>@ reencodes)
         else if (waits) AddHistoryIcon("trash", "Cancel this re-encode", stopped ? kDoAskDelete : kDoCancel, shown[i]);
         else if (runs) AddHistoryIcon("trash", "Pause this re-encode to cancel it", kDoAskDelete, shown[i], false);
         controls.NewRow();
-        if (stopped) AddQuestion(shown[i], "Cancel this re-encode? What it has done so far is lost.", "Cancel it", kDoCancel);
+        if (stopped) AddQuestion(shown[i], "Cancel this re-encode? Progress will be lost.", "Cancel it", kDoCancel);
         if (there) AddDeleteQuestion(shown[i], reencodeName, kDoDeleteReencode, withFiles == 1);
         if (problem.length() > 0 && problem != source.error) AddProblem(problem);
     }
     if (again)
     {
+        controls.AddSpace(kHistoryTrash);
         UI::Text@ label = controls.AddText("Re-enc:", 14);
         label.SetWidth(kHistoryLabelWidth);
         label.SetColor(0.6f, 0.6f, 0.6f, 1.0f);
@@ -493,7 +517,7 @@ void UpdateHistory(float dt)
         historyError = "";
         historyDelete = action == kDoAskDelete && historyDelete != id ? id : 0;     // any other click takes the question away
     }
-    if (action == kDoShowFolder) Recording::ShowHistoryFolder(id);
+    if (action == kDoShowFile) Recording::ShowHistoryFile(id);
     else if (action == kDoSaveSource) Recording::SaveSource(id);
     else if (action == kDoRetry) Recording::RetryReencode(id, historyError);
     else if (action == kDoDeleteSource) Recording::DeleteSource(id, historyError);
@@ -524,7 +548,7 @@ void UpdateHistory(float dt)
     }
 }
 
-// What the form's button does: while another re-encode is under way (or paused) the new one waits behind it.
+// What the form's button does: while another re-encode is under way the new one waits behind it. Paused ones don't hold it up.
 string AgainStartText(bool waits)
 {
     return waits ? "Add to queue" : "Start re-encode";
@@ -637,7 +661,7 @@ void UpdateAgainForm()
         againShown = text;
         againPreview.text = text;
     }
-    const string start = AgainStartText(AnotherRuns(0) || Recording::ReencodesPaused());      // it can start or finish while the form is open
+    const string start = AgainStartText(Recording::ReencodesBusy());      // it can start or finish while the form is open
     if (start != againStartShown)
     {
         againStartShown = start;

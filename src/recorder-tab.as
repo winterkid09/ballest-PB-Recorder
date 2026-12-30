@@ -396,6 +396,12 @@ void TakeFrozenEncoder()
 // until it has tried it, and leaving it would also cut a high bitrate set by hand to the other encoders' limit.
 float sinceLaunch = 0;
 
+// Whether memory is all that keeps Auto from PyroWave.
+bool PyrowaveLacksMemory()
+{
+    return ReencodeAfterRun && usableGiB >= 0 && (autoBitrate.on || bitrate.value >= kMaxBitrate) && !AutoWantsPyrowave();
+}
+
 // For the log: what Auto's choice between PyroWave and the others went by.
 string AutoEncoderReason()
 {
@@ -404,9 +410,10 @@ string AutoEncoderReason()
     if (AutoWantsPyrowave() && !Recording::HardwareEncoderSupported(width, height, fps.value, "pyrowave"))
         return "PyroWave did not start here, or is still being tried";
     if (usableGiB < 0) return "";
-    string reason = Megabytes(usableGiB) + " GB of memory is free for a recording";
+    string reason = Megabytes(usableGiB) + " GB of memory is free for a recording; PyroWave is used from "
+        + Megabytes(kPyrowaveBufferGiB) + " GB, and kept down to " + Megabytes(kPyrowaveKeepGiB) + " GB";
     if (expectedLength > 0)
-        reason += "; with PyroWave, one on this map may take " + Megabytes(RecordingGiB(MegabitsFor(width, height, fps.value, true), expectedLength)) + " GB";
+        reason += ". One on this map may take " + Megabytes(RecordingGiB(MegabitsFor(width, height, fps.value, true), expectedLength)) + " GB";
     return reason;
 }
 
@@ -416,8 +423,9 @@ bool RefreshAutoEncoder()
     int at = AutoEncoderIndex();
     if (at == encoder || (pyrowave && sinceLaunch < 3.0f)) return false;
     const string reason = AutoEncoderReason();
-    Log::Info("Auto video encoder: " + kEncoderNames[encoder] + " to " + kEncoderNames[at] + " from the next recording"
-              + (reason != "" ? " (" + reason + ")" : ""));
+    const string text = "Auto video encoder: " + kEncoderNames[encoder] + " to " + kEncoderNames[at] + " from the next recording";
+    if (pyrowave && PyrowaveLacksMemory()) Log::Warn(text + ": too little free memory for PyroWave (" + reason + ")");
+    else Log::Info(text + (reason != "" ? " (" + reason + ")" : ""));
     encoder = at;
     encoderBox.selected = encoder;
     ApplyEncoder();

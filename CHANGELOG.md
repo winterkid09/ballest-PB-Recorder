@@ -10,7 +10,12 @@ Needs the next beta of the plugin manager.
 ### Added
 
 - **Show recorder status during gameplay**, at the top of the plugin's settings (on by default). Off: the recorder's
-  status bar shows only while the cursor is on screen, such as in the pause menu.
+  menu's **x** closes it completely, and no status is shown.
+- **Allow moving the PB recorder menu**, in the plugin's settings (off by default). Off: the menu and its bar are always above the
+  timer. On: drag them anywhere. At the bottom of the screen the menu opens upwards.
+- **History** shows how many frames a recording is missing, in yellow above 2%, and all 15 decimals of a run's time when the
+  mouse is over it.
+- A warning under **The timer passes** when that time would discard runs the **Output criteria** asks for.
 - **Input overlay behavior**, in the plugin's settings: the game's input overlay can show only during gameplay or only in
   recordings, whatever the game's own setting says. The game's setting is never changed, and is what counts by default.
 - **Debug** shows the **Last warning** and **Last error** with the time each was logged. A click on one goes to that line in the
@@ -21,8 +26,16 @@ Needs the next beta of the plugin manager.
 
 - The recorder's status and the menu are now one: the status is in the strip along the menu's top, and the collapsed menu is a
   small bar with only the status and the arrow, just above the game's timer. In a map the menu collapses by itself when you
-  click into the game or use a controller. The bar never shows in recordings. A place you dragged the menu or the status to
-  before is not kept.
+  click into the game or use a controller. In the main menu a click beside it closes it. The
+  bar never shows in recordings. A place you dragged the menu or the status to before is not kept.
+- The menu's **x** is a yellow **-** that minimizes it to the bar while the status is shown during gameplay.
+- Closing the game no longer asks about re-encodes. They stop, and go on at the next start.
+- A re-encode you add while others are paused starts at once, and so does a new run's.
+- **History**: a folder in front of each file shows it in File Explorer, instead of one **Show in folder** button for the run.
+- File names and the log have a run's time with all its 15 decimals. The title card and the **History** tab cut it off after
+  the thousandths, as the game does; they were rounded before, and could be a thousandth more than the game's.
+- With **Show only during gameplay** and the recorder off, the input overlay is the game's own.
+- When too little memory is free for PyroWave, the log says so as a warning, with how much is free and needed.
 - **History**: **New re-encode** is a plus button, and **Switch to this** and **Cancel** are a play button and a trash can.
 - The log under **Debug** can show the recorder or the re-encoder by itself. Warnings are yellow and errors red, and **Last
   error** is now called **Current error**.
@@ -32,6 +45,7 @@ Needs the next beta of the plugin manager.
 
 ### Fixed
 
+- Choosing a **Resolution** on the **Re-encoder** tab could move the **Frame rate** slider under the open list, and turn its **Auto** off.
 - Switching to another re-encode started the one under way over. It is now paused, and goes on where it was afterwards.
 - A source recording you saved with **Save source to disk** was still deleted when its re-encode finished, or the re-encode was
   marked failed because it couldn't be. It is now kept.

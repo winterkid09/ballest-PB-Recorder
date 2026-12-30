@@ -136,6 +136,7 @@ const float kStopBoxWidth = 130;            // the dropdown
 const float kStopValueWidth = 80;           // "10m", before a slider
 StepSlider stopPaused, stopFreeCam, stopUnfocused;
 UI::Dropdown@ stopTimeBox;
+UI::Text@ stopTimeWarning;                  // under it, when the limit would lose a run the Output criteria asks for
 UI::TextInput@ stopTimeInput;               // the time in use; typing one makes it Custom
 UI::CheckBox@ stopDeathBox;
 string stopTimeKey = "auto";                // the choice, one of kTimeLimitKeys
@@ -252,6 +253,11 @@ void BuildStopOptions()
     for (uint i = 0; i < kTimeLimitNames.length(); i++) stopTimeBox.AddOption(kTimeLimitNames[i]);
     @stopTimeInput = controls.AddTextInput(kStopReadoutWidth, "", 16);
     stopTimeInput.clearOnSubmit = false;
+    controls.NewRow();
+    @stopTimeWarning = controls.AddText("", 13);
+    stopTimeWarning.SetGapBefore(kInfoSize + kRowGap);
+    stopTimeWarning.SetColor(kWarningR, kWarningG, kWarningB, 1);
+    stopTimeWarning.visible = false;
     ShowStopTime();
     controls.NewRow();
     controls.EndFold();
@@ -261,7 +267,29 @@ void BuildStopOptions()
 // The time after which the run on this map is dropped now, as the readout shows it.
 string StopTimeText(const string &in choice, double limit)
 {
-    return limit > 0 ? RunTime(limit) : choice == "never" ? "Never" : "--:--.---";
+    return limit > 0 ? LimitTime(limit) : choice == "never" ? "Never" : "--:--.---";
+}
+
+// A limit is never shown shorter than it is: the thousandth it is in counts whole.
+string LimitTime(double seconds)
+{
+    return RunTime(Math::ceil(seconds * 1000.0 - 0.0001) / 1000.0);
+}
+
+// What the Output criteria asks for, with its article.
+string CriterionText(const string &in key)
+{
+    const int at = kSaveKeys.find(key);
+    if (at < 0) return "";
+    return (key == "author" ? "an " : "a ") + kSaveNames[at];
+}
+
+// Why the limit is dangerous: below the time the Output criteria needs, runs that meet it are thrown away. "" when it isn't, or
+// when either isn't known on this map.
+string StopTimeProblem(double limit, double needed, const string &in key)
+{
+    if (limit <= 0 || needed <= 0 || limit >= needed - 0.0005) return "";
+    return "This will discard " + CriterionText(key) + " unless it is faster than " + LimitTime(limit) + ".";
 }
 
 // Shows the choice and its time, but never over what the player is typing.
@@ -271,6 +299,12 @@ void ShowStopTime()
     if (stopTimeBox.selected != at) stopTimeBox.selected = at;
     const double limit = stopTimeKey == "custom" ? double(stopCustomMs) / 1000.0
                                                  : Recording::StopTimeLimit(stopTimeKey == "auto" ? "save" : stopTimeKey, saveKey);
+    const string problem = StopTimeProblem(limit, Recording::StopTimeLimit("save", saveKey), saveKey);
+    if (stopTimeWarning.text != problem)
+    {
+        stopTimeWarning.text = problem;
+        stopTimeWarning.visible = problem != "";
+    }
     const string time = StopTimeText(stopTimeKey, limit);
     if (stopTimeInput.focused || time == stopTimeShown) return;
     stopTimeInput.value = time;

@@ -255,7 +255,7 @@ void Main()
     controls.SetCornerRadius(10);        // matches the game's own card rounding
     controls.SetFont(kFont, "Semilight");
     // The strip along its top has the recorder's status, drags the menu, and has the chevron that collapses it to a bar.
-    controls.ShowRecorderStatus(StatusWhenOff());
+    ShowMenuStrip();
     controls.collapsed = true;
     controls.StartHeader();
     UI::Text@ title = controls.AddText("PB Recorder", 22);
@@ -270,9 +270,7 @@ void Main()
     controls.AddSpace(0);
     @closeButton = controls.AddButton("x");
     closeButton.SetSize(28, 28);
-    closeButton.SetBackground(0.75f, 0.1f, 0.1f, 1);
-    closeButton.SetTextColor(1, 1, 1, 1);
-    closeButton.SetTooltip("Close");
+    ShowCloseButton();
     settingsView = controls.StartView();
     BuildRecorderTab();
 
@@ -341,7 +339,11 @@ void Update(float dt)
 
     FollowMenu();
     if (footer.Clicked()) open = !open;
-    if (closeButton.Clicked()) open = minimized = false;
+    if (closeButton.Clicked())
+    {
+        open = false;
+        minimized = ShowStatusDuringGameplay;
+    }
     if (settingsTab.Clicked() && shownView != settingsView) ShowTab(settingsView);
     if (reencodeTab.Clicked() && shownView != reencodeView) ShowTab(reencodeView);
     for (uint i = 0; i < bottomRows.length(); i++)
@@ -435,8 +437,30 @@ string StatusWhenOff()
     return RecorderEnabled ? "starts in a map" : "recorder off";
 }
 
+// The strip along the menu's top: the recorder's status, or with that off what the bar is for. Lines to drag it by take the
+// place of either where it can be moved.
+void ShowMenuStrip()
+{
+    controls.ShowRecorderStatus(ShowStatusDuringGameplay ? StatusWhenOff() : "PB Recorder", ShowStatusDuringGameplay, AllowMovingMenu);
+}
+
+// A yellow minus while the menu becomes the status bar, a red x while nothing of it stays.
+bool closeShown = false, closeMinimizes = false;
+void ShowCloseButton()
+{
+    if (closeShown && closeMinimizes == ShowStatusDuringGameplay) return;
+    closeShown = true;
+    closeMinimizes = ShowStatusDuringGameplay;
+    closeButton.label = closeMinimizes ? "-" : "x";
+    if (closeMinimizes) closeButton.SetBackground(0.75f, 0.45f, 0.02f, 1);
+    else closeButton.SetBackground(0.75f, 0.1f, 0.1f, 1);
+    closeButton.SetTextColor(1, 1, 1, 1);
+    closeButton.SetTooltip(closeMinimizes ? "Minimize" : "Close");
+}
+
 // The menu's chevron, or a click on its bar, changed it since the last frame. In a map it also collapses by itself as soon
-// as the player goes back to the game: a click beside it, or anything on a controller.
+// as the player goes back to the game: a click beside it, or anything on a controller. In the main menu a click beside it
+// closes it.
 void FollowMenu()
 {
     if (controls.visible && open == controls.collapsed)
@@ -444,7 +468,12 @@ void FollowMenu()
         open = !open;
         minimized = !open;
     }
-    if (open && Race::OnTrack() && !Plugins::ManagerShown() && BackToGame()) CollapseMenu();
+    if (!open || Plugins::ManagerShown()) return;
+    if (Race::OnTrack())
+    {
+        if (BackToGame()) CollapseMenu();
+    }
+    else if (ClickedBeside()) open = minimized = false;
 }
 
 void CollapseMenu()
@@ -453,22 +482,28 @@ void CollapseMenu()
     minimized = true;
 }
 
-bool BackToGame()
+bool ClickedBeside()
 {
     // (not on the footer button, which closes the menu when the click is let go)
-    if (Input::Pressed(Input::MouseLeft) && !controls.hovered && !footer.hovered) return true;
+    return Input::Pressed(Input::MouseLeft) && !controls.hovered && !footer.hovered;
+}
+
+bool BackToGame()
+{
+    if (ClickedBeside()) return true;
     for (uint i = 0; i < kControllerKeys.length(); i++)
         if (Input::Pressed(kControllerKeys[i])) return true;
     return false;
 }
 
-// Collapsed, it is the recorder's status bar, which is there for as long as the recorder runs. With the recorder off, only
-// a menu that was collapsed rather than closed leaves its bar.
+// Collapsed, it is the recorder's status bar, which is there for as long as the recorder runs. With the recorder off, or the
+// status not wanted, only a menu that was collapsed rather than closed leaves its bar.
 void ShowMenu()
 {
-    controls.ShowRecorderStatus(StatusWhenOff());
+    ShowMenuStrip();
+    ShowCloseButton();
     controls.collapsed = !open;
-    controls.visible = open || minimized || Recording::State() != "off";
+    controls.visible = open || minimized || (ShowStatusDuringGameplay && Recording::State() != "off");
 }
 
 // "Single folder mode" was switched: new files follow it at once, the existing ones only if the player says so.

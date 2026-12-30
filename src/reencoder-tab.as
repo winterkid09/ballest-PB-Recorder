@@ -406,8 +406,14 @@ void UpdateReencoderTab()
     else if (did == kAutoClicked) FillReRes();
     if (did != kNothing) Changed();
 
+    const bool wasAuto = autoReFps.on;
     did = autoReFps.Read(reFpsSlider.Poll());
-    if (did == kPicked) reFps = reFpsSlider.Value();
+    if (did == kPicked)
+    {
+        reFps = reFpsSlider.Value();
+        // (once, not for every step of a drag)
+        if (wasAuto) Log::Info("Re-encode frame rate: Auto is off, because the slider was moved to " + reFps + " fps");
+    }
     else if (did == kAutoClicked) FillReFps();
     if (did != kNothing) Changed();
 
