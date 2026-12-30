@@ -285,12 +285,15 @@ until a picture is on screen, so choose another option if the game feels slower 
 **History**, at the bottom left of every tab, has a card for every map with a recorded run that still has a file, the map you raced last first.
 It is kept across game starts, for the last 200 recordings.
 
-- Your best run on the map is open, with its source recording and the re-encodes made from it. The others are one line each: the chevron at
-  the right of a run opens or closes it. Opening another run closes it too. With more than three other runs, the chevrons above them show older and newer ones.
+- Your best run on the map is open, with its source recording and the re-encodes made from it. So is the last one, when it isn't the best:
+  a clip, for example. The others are one line each: the chevron at the right of a run opens or closes it. Opening another run closes it too. With more than three other runs, the chevrons above them show older and newer ones.
 - At the top right of a card is your place on the map's leaderboard, such as **#37 of 1,204**. It is looked up again every few
-  minutes and after a new PB. Maps without a leaderboard show nothing there. In a daily challenge it is still the map's own leaderboard.
+  minutes and after a new PB. Maps without a leaderboard show nothing there.
+- Each Daily challenge has a card of its own, with the calendar icon and its date (UTC). Its best run and your place are those of that
+  Daily, and the map's own card leaves its runs out.
 - **Improve** starts the map. One you don't have any more is downloaded first. It is greyed out for runs of an earlier version while it isn't known which
-  map they are on: that is found by your best time on it, or when you enter the map again.
+  map they are on: that is found by your best time on it, or when you enter the map again. Today's Daily is started from the game's menu;
+  for one that is over, **Improve** starts its map as usual.
 - At the right of the search bar are the pages: the chevrons go to the previous and next one, or type a page number and press Enter.
 - The bar at the top searches your maps by name: click it and type. Click a map, or press Enter for the first, to go to its card.
 - When you set a new PB, the unfinished re-encodes of your slower runs on that map are cancelled, so only the best one is made.

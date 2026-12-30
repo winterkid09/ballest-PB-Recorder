@@ -1,5 +1,5 @@
-// The History tab's cards: one for each map with recordings, the one raced last first. The run with the best time is open, with
-// its source and re-encodes; the others are one row each, which a click opens. history-tab.as makes the rows of an open run.
+// The History tab's cards: one for each map with recordings, and for each Daily challenge, the one raced last first. The run with the
+// best time and the newest one are open, with their source and re-encodes; the others are one row each, which a click opens. history-tab.as makes the rows of an open run.
 const uint kMapRuns = 3;                // the other runs shown at a time under the best one
 const uint kSearchResults = 12;
 const float kNavWidth = 52;             // a page number, and what follows it
@@ -17,8 +17,8 @@ class MapSpot
     uint run;
 }
 array<MapView@> mapViews;
-uint runOpened = 0;                     // the one opened beside the best runs. Opening another closes it, so the page stays on the screen
-array<uint> runsClosed;                 // best runs the player closed
+uint runOpened = 0;                     // the one opened beside the best and newest runs. Opening another closes it, so the page stays on the screen
+array<uint> runsClosed;                 // best and newest runs the player closed
 array<uint> pageStarts;                 // where each page starts in the list of maps
 uint pagesVersion = 0;                  // the history's version they are for
 uint historyPage = 0;                   // the page shown, from 0
@@ -45,7 +45,15 @@ class CardRun
 {
     Source source;
     array<uint>@ reencodes;
+    bool starts = false;                // open until the player closes it
     bool open = false;
+}
+
+// Whether the first of the other runs is newer than the best one, so the newest on the map: it starts open too, as a clip or a run
+// kept for another reason would be missed otherwise.
+bool NewestIsOther(const array<uint>@ runs)
+{
+    return runs.length() > 1 && runs[1] > runs[0];
 }
 
 // A map's card as it is to be shown.
@@ -55,11 +63,12 @@ class MapCard
     array<CardRun@> shown;
     uint first = 1;                     // the first of the other runs shown
 
-    void Add(uint run, bool best)
+    void Add(uint run, bool starts)
     {
         CardRun entry;
         if (!entry.source.Read(run)) return;
-        entry.open = best ? runsClosed.find(run) < 0 : runOpened == run;
+        entry.starts = starts;
+        entry.open = starts ? runsClosed.find(run) < 0 : runOpened == run;
         if (entry.open) @entry.reencodes = Recording::HistoryReencodes(run);
         shown.insertLast(entry);
     }
@@ -72,7 +81,7 @@ class MapCard
         MapView@ view = ViewOf(runs);
         if (view !is null) first = view.first;
         while (first > kMapRuns && first >= runs.length()) first -= kMapRuns;
-        for (uint i = first; i < first + kMapRuns && i < runs.length(); i++) Add(runs[i], false);
+        for (uint i = first; i < first + kMapRuns && i < runs.length(); i++) Add(runs[i], i == 1 && NewestIsOther(runs));
     }
 }
 
@@ -83,7 +92,9 @@ uint CardRows(uint map)
     Source best;
     if (runs.length() == 0 || !best.Read(runs[0])) return 0;
     const uint others = runs.length() - 1;
-    const uint rows = 2 + HistoryRows(best, Recording::HistoryReencodes(best.id)) + (others > kMapRuns ? kMapRuns + 1 : others);
+    uint rows = 2 + HistoryRows(best, Recording::HistoryReencodes(best.id)) + (others > kMapRuns ? kMapRuns + 1 : others);
+    Source newest;
+    if (NewestIsOther(runs) && newest.Read(runs[1])) rows += HistoryRows(newest, Recording::HistoryReencodes(newest.id));
     return rows < 3 ? 3 : rows;         // its picture
 }
 
@@ -189,7 +200,7 @@ void AddRunState(uint run)
 
 // A run: its time, the icon of what it achieved, when it was, and at the right edge the chevron that opens or closes it. Its
 // files follow when open.
-void AddCardRun(CardRun@ run, bool best)
+void AddCardRun(CardRun@ run)
 {
     UI::Text@ time = controls.AddText(RunTimeText(run.source), 15);
     if (HasMoreDigits(run.source.seconds)) time.SetTooltip(Recording::TimeText(run.source.seconds, true));
@@ -198,9 +209,20 @@ void AddCardRun(CardRun@ run, bool best)
     controls.AddSpace(0);
     if (!run.open) AddRunState(run.source.id);
     AddHistoryIcon(run.open ? "host:pm-chev.png" : "host:pm-chev-right.png", run.open ? "Hide this run's files" : "Show this run's files",
-                   best ? kDoToggleBest : kDoToggleRun, run.source.id);
+                   run.starts ? kDoToggleBest : kDoToggleRun, run.source.id);
     controls.NewRow();
     if (run.open) AddRunRows(run.source, run.reencodes);
+}
+
+string DailyText(const string &in day)
+{
+    return "Daily " + day;
+}
+
+string ImproveHint(const string &in daily, bool known)
+{
+    if (daily != "") return known ? "Starts this map as usual. The time won't count for this Daily." : "Start today's Daily from the game's menu";
+    return known ? "Start this map" : "It isn't known yet which map this is. Enter it once.";
 }
 
 void AddMapCard(MapCard@ map)
@@ -212,11 +234,14 @@ void AddMapCard(MapCard@ map)
     historyPictures.insertLast(picture);
     controls.SetCardPicture(picture.card, Recording::HistoryPreview(best.id), kHistoryPreviewWidth, kHistoryPreviewHeight);
     if (mapFound != 0 && map.runs.find(mapFound) >= 0) controls.SetCardFrame(picture.card, 0, 0, 0.434f, 0.839f, 0.0f, 1.0f);
+    const string daily = Recording::HistoryDaily(best.id);
+    if (daily != "") controls.AddImage("host:achievement-daily.png", kHistoryIcon, kHistoryIcon);
     controls.AddText(Shortened(best.map, kHistoryTitleLength), 17);
+    if (daily != "") controls.AddText(DailyText(daily), 13).SetColor(0.6f, 0.6f, 0.6f, 1.0f);
     controls.AddSpace(0);
     MapSpot spot;
     @spot.text = controls.AddText("", 15);
-    spot.text.SetTooltip("Your place on the leaderboard");
+    spot.text.SetTooltip(daily == "" ? "Your place on the leaderboard" : "Your place on this Daily's leaderboard");
     spot.run = best.id;
     ShowSpot(spot);
     mapSpots.insertLast(spot);
@@ -224,9 +249,9 @@ void AddMapCard(MapCard@ map)
     AddHistoryButton("Improve", kDoImprove, best.id);
     UI::Button@ improve = historyButtons[historyButtons.length() - 1].button;
     improve.enabled = known;
-    improve.SetTooltip(known ? "Start this map" : "It isn't known yet which map this is. Enter it once.");
+    improve.SetTooltip(ImproveHint(daily, known));
     controls.NewRow();
-    AddCardRun(map.shown[0], true);
+    AddCardRun(map.shown[0]);
     const uint others = map.runs.length() - 1;
     if (others > kMapRuns)
     {
@@ -241,7 +266,7 @@ void AddMapCard(MapCard@ map)
         AddHistoryIcon("host:pm-chev-right.png", "Older runs", kDoOlderRuns, best.id, last < others);
         controls.NewRow();
     }
-    for (uint i = 1; i < map.shown.length(); i++) AddCardRun(map.shown[i], false);
+    for (uint i = 1; i < map.shown.length(); i++) AddCardRun(map.shown[i]);
     controls.EndCard();
 }
 
@@ -442,7 +467,8 @@ void UpdateSearch()
             Source source;
             if (!there || !source.Read(searchFound[i])) continue;
             const uint runs = Recording::HistoryRuns(searchFound[i]).length();
-            searchResults[i].button.label = Shortened(source.map, kHistoryTitleLength) + "  (" + runs + (runs == 1 ? " run)" : " runs)");
+            const string daily = Recording::HistoryDaily(searchFound[i]);
+            searchResults[i].button.label = Shortened(source.map, kHistoryTitleLength) + (daily == "" ? "" : ", " + DailyText(daily)) + "  (" + runs + (runs == 1 ? " run)" : " runs)");
         }
         const string note = search == "" ? "" : SearchNote(searchFound.length());
         searchNote.text = note;
