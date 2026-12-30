@@ -352,7 +352,7 @@ void FollowImprove()
 void AddSearch()
 {
     controls.AddImage("host:pm-search.png", 20, 20);
-    @searchBox = controls.AddTextInput(kHistoryWidth - 20 - 2 * kHistoryTrash - 2 * kNavWidth - 2 * kRowGap - 3 * kGap, "Search your maps", 15);
+    @searchBox = controls.AddTextInput(kHistoryWidth - 20 - 2 * kHistoryTrash - 2 * kNavWidth - 2 * kRowGap - 3 * kGap, "Search by map name", 15);
     searchBox.clearButton = true;
     AddHistoryIcon("host:pm-chev-left.png", "Previous page (newer)", kDoNewer, 0, historyPage > 0);
     @pageBox = controls.AddTextInput(kNavWidth, "", 15);
