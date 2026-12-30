@@ -83,8 +83,7 @@ then the cog):
 | Re-encoder behavior during gameplay | Pause re-encoder | Or **Slow down re-encoder**, which goes on during runs |
 | Prefer re-encoding from memory buffer | On | Doesn't write a source to disk if it would be deleted anyway |
 | Map intro | On | The card in front of each re-encode |
-| Show input overlay during gameplay | Off | You see the game's input overlay while you play. Can add a little display delay |
-| Show input overlay in recordings | Off | Recordings show the game's input overlay |
+| Input overlay behavior | Use game setting | Or **Show only during gameplay**, which can add a little display delay, or **Show only in recordings** |
 
 The plugin reads no environment variables. The ones for building and testing are in [CONTRIBUTING.md](CONTRIBUTING.md).
 

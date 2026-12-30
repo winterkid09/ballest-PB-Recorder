@@ -11,9 +11,8 @@ Needs the next beta of the plugin manager.
 
 - **Show recorder status during gameplay**, at the top of the plugin's settings (on by default). Off: the recorder's
   status bar shows only while the cursor is on screen, such as in the pause menu.
-- **Show input overlay during gameplay** and **Show input overlay in recordings**, in the plugin's settings (both off by
-  default): the game's input overlay on your screen, in the recordings, or in both. With only one of them on, the game's own
-  overlay is hidden while you play if you have it on. The game's setting is never changed.
+- **Input overlay behavior**, in the plugin's settings: the game's input overlay can show only during gameplay or only in
+  recordings, whatever the game's own setting says. The game's setting is never changed, and is what counts by default.
 - **Debug** shows the **Last warning** and **Last error** with the time each was logged. A click on one goes to that line in the
   log.
 - **History**: a re-encode can be paused. The play button resumes it where it was, and the trash can cancels it.

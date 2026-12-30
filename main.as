@@ -503,7 +503,7 @@ void OnSettingsChanged()
     folder = resolved != "" ? resolved : Recording::DefaultFolder();
     if (memoryInfo !is null) ShowMemoryTooltip();
     Recording::SetIntro(MapIntro);
-    Recording::ShowInputOverlay(InputOverlayOnScreen, InputOverlayInVideo);
+    Recording::ShowInputOverlay(InputOverlayBehavior == "Show only during gameplay", InputOverlayBehavior == "Show only in recordings");
     Recording::ShowStatusDuringGameplay(ShowStatusDuringGameplay);
     Recording::SetSingleFolder(SingleFolderMode);
     if (SingleFolderMode != singleFolderSeen) AskToMove();

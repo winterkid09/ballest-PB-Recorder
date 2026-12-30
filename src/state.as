@@ -87,10 +87,8 @@ string ReencodeDuringGameplay = "Pause re-encoder";
 bool ReencodeFromMemory = true;
 [Setting name="Map intro" description="A card with the map, its maker, your name and your time opens each re-encode, and fades out as the timer starts."]
 bool MapIntro = true;
-[Setting name="Show input overlay during gameplay" description="Shows you the game's input overlay (steering and jumping) while you play. It is a small window over the game, which can add a few milliseconds of display delay. With both input overlay settings off, the game's own setting decides."]
-bool InputOverlayOnScreen = false;
-[Setting name="Show input overlay in recordings" description="Recordings show the game's input overlay. If only one of the two input overlay settings is on, the game's own overlay is hidden while you play, whatever the game's setting says. That setting itself is never changed."]
-bool InputOverlayInVideo = false;
+[Setting name="Input overlay behavior" choices="Use game setting|Show only during gameplay|Show only in recordings" description="Where the game's input overlay (steering and jumping) shows. Use game setting: on your screen and in recordings, or in neither, as the game's own setting says. The other two override that setting without changing it. Show only during gameplay uses a small window over the game, which can add a few milliseconds of display delay."]
+string InputOverlayBehavior = "Use game setting";
 // What "Discard source recording when" replaced: read once, to carry an "off" over (LoadKeepSizes).
 [Setting hidden]
 bool DeleteOriginalAfterReencode = true;

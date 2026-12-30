@@ -223,23 +223,23 @@ version, has no intro. A map without a preview picture gets a plain dark backgro
 
 ## Input overlay
 
-Two settings on this plugin's page in the plugin manager, both off by default, say where the game's own input overlay shows,
-the dots for steering and jumping:
+**Input overlay behavior**, on this plugin's page in the plugin manager, says where the game's own input overlay shows, the dots
+for steering and jumping:
 
-| Show input overlay during gameplay | Show input overlay in recordings | |
-| --- | --- | --- |
-| On | On | On your screen and in recordings |
-| On | Off | Only on your screen |
-| Off | On | Only in recordings |
-| Off | Off | The game's own setting decides, as without PB Recorder |
+- **Use game setting** (the default): as without PB Recorder. With the overlay on in the game's settings it is on your screen
+  and in recordings, with it off in neither.
+- **Show only during gameplay**: on your screen, not in recordings.
+- **Show only in recordings**: in recordings, not on your screen.
 
-With only one of them on, the game's own overlay is hidden while you play if you have it on, as it would be in both places.
-The game's setting itself is never changed: its overlay is back when both are off, or when PB Recorder is turned off or removed.
+The last two work whether the game's own overlay is on or off, and hide it while you play if it is on. The game's setting itself
+is never changed: it counts again with **Use game setting**, or when PB Recorder is turned off or removed.
 
 The overlay is where the game would show it, and can't be moved. In a recording it is part of the picture, so it can't be
-taken out of a video afterwards or put into an older one. On your screen it works with the recorder off too. It is a small
-window over the game there, like the recorder's status, unless both settings and the game's own overlay are on. Such a window
-can add a few milliseconds until a picture is on screen, so turn it off if the game feels slower to react.
+taken out of a video afterwards or put into an older one.
+
+**Show only during gameplay** works with the recorder off too. The overlay is then a small window over the game, like the
+recorder's status. Such a window can add a few milliseconds until a picture is on screen, so choose another option if the game
+feels slower to react.
 
 ## History tab
 
