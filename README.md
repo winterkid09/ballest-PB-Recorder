@@ -16,7 +16,8 @@ does the recording. No OBS or FFmpeg needed. It doesn't change physics, race tim
 - **Automatic settings**: size, frame rate, bitrate and encoder follow the game, the graphics card and the map's length.
 - **Many encoders**: H.264, H.265 and AV1 on the graphics card, PyroWave for very high quality sources, and H.264 or
   AV1 on the processor for re-encodes.
-- **History**: every recording with its re-encodes. Make another with other settings, find the files or delete them.
+- **History**: every recording with its re-encodes. Make another with other settings, watch or find the files, or delete them.
+- **Playback window**: watch a run over the game while you race it. It starts over with every attempt and keeps to the timer.
 - **Map intro**: a card with the map, its maker, your name and your time opens each re-encode.
 
 ## Prerequisites
@@ -93,6 +94,7 @@ then the cog):
 | Map intro | On | The card in front of each re-encode |
 | Cancel active re-encodes upon new PB | On | A new PB cancels the unfinished re-encodes of your slower runs on that map |
 | Also discard source when re-encode is cancelled | Off | Deletes the source of a re-encode that a new PB or you cancel |
+| Playback sound during runs | Off | Sound of the playback window while you play. Recordings don't have it |
 | Input overlay behavior | Use game setting | Or **Show only during gameplay**, which can add a little display delay, or **Show only in recordings** |
 
 The plugin reads no environment variables. The ones for building and testing are in [CONTRIBUTING.md](CONTRIBUTING.md).
@@ -108,6 +110,7 @@ src/
   state.as                 widgets, plugin settings and current choices
   recorder-tab.as          the Recorder tab and its Auto choices
   reencoder-tab.as         the Re-encoder tab and the size prediction
+  playback.as              the History tab's button that plays a file, and its hint
   history-tab.as           the History tab: a run's files, and what its buttons do
   map-cards.as             the History tab's cards, one for each map, and the search
   clips.as                 the clip keybinding

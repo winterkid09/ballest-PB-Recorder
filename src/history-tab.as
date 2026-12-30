@@ -2,7 +2,7 @@
 // Every source recording and the re-encodes made from it, on one card for each map (map-cards.as). The host keeps the list
 // (Recording::History...) across game starts; the cards are built again only when it says something changed, and the
 // progress of a re-encode is written into its card as it goes.
-const float kHistoryWidth = 1040;       // the page's: its widest rows fit in it, so it is the same on every page
+const float kHistoryWidth = 1074;       // the page's: its widest rows fit in it, so it is the same on every page
 const uint kHistoryRows = 18;           // rows of text on a page, so the window never outgrows the screen
 const uint kHistoryReencodes = 3;       // the last re-encodes shown of one recording
 const float kHistoryTextWidth = 480;    // a problem's text wraps at it, so it doesn't make the window wider
@@ -205,13 +205,14 @@ void ColorSize(UI::Text@ text, double megabytes)
 
 // A row's name, what the file is and its size, then the state when there is one to tell; the row's buttons follow. Once the
 // file is gone, or when it was never saved, what it was is struck through and has no size.
-// `file` is the source or re-encode whose file the folder in front shows, 0 when it has none.
+// `file` is the source or re-encode the row is of, 0 when it can be neither shown in its folder nor played.
 UI::Text@ AddHistoryRow(uint file, const string &in name, const string &in details, double megabytes, int files, const string &in state,
                         const string &in status, const string &in dropped = "", bool manyDropped = false)
 {
     const bool gone = state == "removed" || state == "lost", sized = megabytes > 0 && !gone;
-    if (file != 0) AddHistoryIcon("folder", "Show in folder", kDoShowFile, file);
+    if (file != 0 && state != "memory") AddHistoryIcon("folder", "Show in folder", kDoShowFile, file);
     else controls.AddSpace(kHistoryTrash);
+    AddPlayButton(file, state == "disk" || state == "memory" || state == "finished");
     UI::Text@ label = controls.AddText(name, 14);
     label.SetWidth(kHistoryLabelWidth);
     ColorHistory(label, state);
@@ -351,15 +352,15 @@ bool AddLock(uint id, const string &in what)
     return locked;
 }
 
-// The files of a run. Each row with a file starts with a folder that shows it, the plus for a new re-encode is on the last file's
-// row, and a lock and a trash can are at the end of every row with a file or a re-encode still to be made. The one under way has a
-// pause button where the others have the one that starts them.
+// The files of a run. Each row with a file starts with a folder that shows it and a button that plays it, the plus for a new
+// re-encode is on the last file's row, and a lock and a trash can are at the end of every row with a file or a re-encode still to be
+// made. The one under way has a pause button where the others have the one that starts them.
 void AddRunRows(Source@ source, const array<uint>@ reencodes)
 {
     const string sourceName = "source recording", reencodeName = "re-encode";
     int dropped = 0, frames = 0;
     Recording::HistoryDropped(source.id, dropped, frames);
-    AddHistoryRow(source.state == "disk" ? source.id : 0, "Source:", source.Details(), source.megabytes, 1, source.state,
+    AddHistoryRow(source.Available() ? source.id : 0, "Source:", source.Details(), source.megabytes, 1, source.state,
                   source.state == "memory" && dropped > 0 ? "" : SourceStateText(source.state), DroppedText(dropped, frames), dropped * 50 > frames);
     if (source.state == "memory") AddHistoryButton("Save to disk", kDoSaveSource, source.id);
     const bool sourceLocked = (source.Available() || source.state == "saving") && AddLock(source.id, sourceName);
@@ -411,6 +412,7 @@ void AddRunRows(Source@ source, const array<uint>@ reencodes)
     if (again)
     {
         controls.AddSpace(kHistoryTrash);
+        AddPlayButton(0, false);
         UI::Text@ label = controls.AddText("Re-enc:", 14);
         label.SetWidth(kHistoryLabelWidth);
         label.SetColor(0.6f, 0.6f, 0.6f, 1.0f);
@@ -419,12 +421,13 @@ void AddRunRows(Source@ source, const array<uint>@ reencodes)
         AddHistoryIcon("plus", plusTooltip, kDoAgain, source.id);
         controls.NewRow();
     }
+    AddPlaybackHint(source.id);
 }
 
 // The rows AddRunRows makes. A problem's text is counted as two: it can be long.
 uint HistoryRows(Source@ source, const array<uint>@ reencodes)
 {
-    uint rows = 1 + (source.error.length() > 0 ? 2 : 0) + (historyDelete == source.id ? 1 : 0);
+    uint rows = 1 + (source.error.length() > 0 ? 2 : 0) + (historyDelete == source.id ? 1 : 0) + PlaybackHintRows(source.id);
     const array<uint> shown = ShownReencodes(reencodes);
     if (shown.length() == 0 && source.Available()) rows++;          // "None yet"
     for (uint i = 0; i < shown.length(); i++)
@@ -459,6 +462,7 @@ void UpdateHistory(float dt)
         historyDelete = action == kDoAskDelete && historyDelete != id ? id : 0;     // any other click takes the question away
     }
     if (action == kDoShowFile) Recording::ShowHistoryFile(id);
+    else if (action == kDoPlay) PlayFile(id);
     else if (action == kDoSaveSource) Recording::SaveSource(id);
     else if (action == kDoRetry) Recording::RetryReencode(id, historyError);
     else if (action == kDoDeleteSource) Recording::DeleteSource(id, historyError);

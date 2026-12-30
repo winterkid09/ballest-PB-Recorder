@@ -22,6 +22,11 @@ Needs beta 4 of the plugin manager, which the game offers first.
 - A lock beside every source and re-encode: a locked one can't be deleted or cancelled, and a new PB doesn't cancel it.
 - **Clip keybinding**, on the **Recorder** tab: a key or controller button that saves the run you are on, PB or not. Nothing discards
   that run any more, and its source recording is always kept. Clips have an icon of their own, a pair of scissors.
+- **History**: a button beside each file plays it in a window over the game. Drag it anywhere, it snaps to edges and corners, and
+  resize it from any side, always in the video's shape. It can stay open while you play: on the same map it starts over with every
+  run and is at 00:00.000 when your timer is, so you see how you are doing against that run. It never shows in recordings.
+- **History** suggests a re-encode at a lower resolution when that window could not keep up or slowed the game down.
+- **Playback sound during runs**, in the plugin's settings (off by default).
 - The title card has the date of the run in its upper right corner, as 2026-12-28.
 - The title card of a run in the Daily challenge has a calendar icon before the map's name.
 - The title card says "Former WR" when you re-encode a world record that has been beaten since.

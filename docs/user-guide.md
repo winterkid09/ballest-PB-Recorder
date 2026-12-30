@@ -7,6 +7,7 @@ Everything PB Recorder does, tab by tab. For installing it and a first recording
 - [Re-encoder tab](#re-encoder-tab): [during a run](#re-encoding-during-a-run), [how the size is met](#how-the-file-size-is-met), [map intro](#map-intro)
 - [Input overlay](#input-overlay)
 - [History tab](#history-tab)
+- [Playback window](#playback-window)
 - [Debug](#debug)
 - [Files](#files)
 - [When something goes wrong](#when-something-goes-wrong)
@@ -318,6 +319,7 @@ It is kept across game starts, for the last 200 recordings.
   recorded before this was counted, and those without any, say nothing. A frame that repeats because the game itself drew no new
   one isn't counted.
 - The **folder** in front of a source or re-encode shows its file in File Explorer.
+- The **watch** button beside it, a screen with a play sign, plays the file in a [window of its own](#playback-window), also a source that is only in memory.
 - The **trash can** beside a source or re-encode deletes its file for good, after asking once. A source's is off while a
   re-encode still needs it. When the last file of a run is gone, the run leaves the list.
 - Re-encodes are made one at a time. The pause button on the one under way stops it where it is, and the ones queued at that
@@ -346,6 +348,26 @@ with the other encoders.
 Closing the game never asks about re-encodes: they are stopped, and go on at the next start (one you had paused stays paused).
 A source that is only in memory, or still being written, is put on disk before the game closes, whether or not a re-encode is
 running. If **Discard source recording when** says not to keep it, it is deleted once its re-encode is finished. When that takes a while, a small window says so. Only if a recording can't be saved does the game ask before closing.
+
+## Playback window
+
+The **watch** button in **History** plays a source or re-encode in a window over the game, which can stay open while you play.
+
+- Drag it by its picture. It snaps to the edges and corners of the screen and of the game. Drag any edge or corner to resize it: it
+  always keeps the video's shape, so it never has bars.
+- Click it to pause or go on. With the mouse over it, it has a bar to scrub, the time on the run's timer, a button for the sound
+  and one to close it. It opens again where you left it.
+- On the map the video is of, it waits on the first moment of the run during the countdown, starts over with every run, and is at
+  00:00.000 exactly when your timer is. So what you see is where that run was at your time. If the game is paused, it waits too.
+- Pausing or scrubbing it during a run stops it from following, until the next run. Opened in the middle of a run, it follows from
+  the next one.
+- When you beat the run it shows, it changes to the new one once that has a re-encode.
+- It never shows in recordings, nor in other programs that capture the screen, such as a stream.
+- It is silent during runs. **Playback sound during runs**, on this plugin's page in the plugin manager, changes that; recordings
+  don't have its sound.
+- It draws only as many frames as your screen shows, without any sharpening or smoothing. If it could not keep up during a run, or the
+  game ran slower with it, **History** says so under that run: a re-encode at a lower resolution plays more easily.
+- A window over the game can add a frame of display delay. On a second screen it doesn't.
 
 ## Debug
 

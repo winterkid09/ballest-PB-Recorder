@@ -89,6 +89,8 @@ string ReencodeDuringGameplay = "Pause re-encoder";
 bool ReencodeFromMemory = true;
 [Setting name="Map intro" description="A card with the map, its maker, your name and your time opens each re-encode, and fades out as the timer starts."]
 bool MapIntro = true;
+[Setting name="Playback sound during runs" description="Off: the playback window (the watch button in History) is silent while you play. On: you hear it over the game. Recordings don't have its sound."]
+bool PlaybackSound = false;
 [Setting name="Input overlay behavior" choices="Use game setting|Show only during gameplay|Show only in recordings" description="Where the game's input overlay (steering and jumping) shows. Use game setting: on your screen and in recordings, or in neither, as the game's own setting says. The other two override that setting without changing it. Show only during gameplay uses a small window over the game, which can add a few milliseconds of display delay."]
 string InputOverlayBehavior = "Use game setting";
 [Setting name="Cancel active re-encodes upon new PB" description="A new PB cancels the re-encodes of your slower runs on the same map, the one in progress and those waiting, so that only the best run is re-encoded. Locked ones, and those you started yourself in the History tab, go on."]
