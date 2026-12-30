@@ -7,6 +7,8 @@ versions follow [semantic versioning](https://semver.org).
 
 ### Added
 
+- **Clip key**, on the **Recorder** tab: a key or controller button that saves the run you are on, PB or not. Nothing discards
+  that run any more, and its source recording is always kept. Clips have an icon of their own, a pair of scissors.
 - The title card has the date of the run in its upper right corner, as 2026-12-28.
 - The title card of a run in the Daily challenge has a calendar icon before the map's name.
 - The title card says "Former WR" when you re-encode a world record that has been beaten since.

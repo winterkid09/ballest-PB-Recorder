@@ -9,6 +9,7 @@ does the recording. No OBS or FFmpeg needed. It doesn't change physics, race tim
 ## Key features
 
 - **Only your PBs**: or only medals, Top 10 or world records. The game itself says what counts.
+- **Clips**: press a key of your choice and the run you are on is saved, PB or not.
 - **Recorded to memory**: a run is written to disk only when it is kept or memory runs low.
 - **Fits a file size**: re-encodes to an MP4 under the size you choose, at the best quality that fits, and splits what
   doesn't fit.
@@ -53,7 +54,12 @@ videos stay.
 2. Enter a map. The recorder needs a moment to get ready; the next attempt you start is recorded.
 3. Set a PB. The video is in `Videos\Ballest`, in a folder named after the map, and its re-encode appears beside it.
 
-### Share clips with a 10 MB limit
+### Save a run that isn't a PB
+
+On the **Recorder** tab, click the button beside **Clip key** and press a key or controller button. Press it during a run, and
+that run is saved when you cross the goal or reset.
+
+### Share videos with a 10 MB limit
 
 On the **Re-encoder** tab, set **Max file size** to 10 MB. Move the slider under the prediction to your run's length to
 see how many files it takes and at what size and frame rate.
@@ -101,6 +107,7 @@ src/
   recorder-tab.as          the Recorder tab and its Auto choices
   reencoder-tab.as         the Re-encoder tab and the size prediction
   history-tab.as           the History tab
+  clips.as                 the clip key
   recorder-sections.as     the Recorder tab's sections: sources to discard, discarding early
   debug-tab.as             the Debug tab
 docs/user-guide.md         every option in detail

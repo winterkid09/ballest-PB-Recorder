@@ -3,7 +3,7 @@
 Everything PB Recorder does, tab by tab. For installing it and a first recording, see the [README](../README.md).
 
 - [Turning the recorder on](#turning-the-recorder-on)
-- [Recorder tab](#recorder-tab): [criteria](#output-criteria), [long maps](#long-maps-and-full-drives), [PyroWave](#pyrowave), [memory](#memory), [discarding sources](#discard-source-recording-when), [discarding a run early](#discard-the-recording-early-when)
+- [Recorder tab](#recorder-tab): [criteria](#output-criteria), [clip key](#clip-key), [long maps](#long-maps-and-full-drives), [PyroWave](#pyrowave), [memory](#memory), [discarding sources](#discard-source-recording-when), [discarding a run early](#discard-the-recording-early-when)
 - [Re-encoder tab](#re-encoder-tab): [during a run](#re-encoding-during-a-run), [how the size is met](#how-the-file-size-is-met), [map intro](#map-intro)
 - [Input overlay](#input-overlay)
 - [History tab](#history-tab)
@@ -71,6 +71,26 @@ A Daily challenge has a leaderboard of its own, although its map is also in the 
 PB all mean that leaderboard: for the output criteria, for **The timer passes** and for how large a source is kept. Your PB is
 your best time in that Daily, so a run can be saved there that is slower than your best on the map. When your time in the
 Daily can't be read, a run counts as a PB. The medals are the map's.
+
+### Clip key
+
+A key or controller button that keeps the run you are on, for a moment worth showing. Click the button beside **Clip key** and
+press the one you want (Escape or a click leaves it as it was). The **x** takes it away. None is set at first. The game sees the
+key too, so pick one it doesn't use.
+
+Press it during a run, or its countdown, and the status says "saving clip" until the run ends. Then:
+
+- Nothing discards the run any more: not the **Output criteria**, a pause, free-cam, another program in front, a death or the
+  timer. A recorder that can't keep up goes on too.
+- When you cross the goal, reset or leave the map, the whole run is saved from its start and re-encoded, PB or not. Its source
+  is always kept, whatever **Discard source recording when** says, until you delete it in the **History** tab.
+- Its re-encodes open with a pair of scissors on the title card, and the **History** tab shows them too. One that is a PB as
+  well shows both there.
+- If the game's resolution changes during the run, or its window can't be captured any more, the clip is saved up to there.
+
+A run that is not being recorded can't become a clip: one already discarded early, or one that finished without being
+saved. Press the key before the goal. A clip is only lost when the game crashes, or when the drive fails or is too slow while
+memory is full.
 
 ### Long maps and full drives
 
@@ -321,7 +341,8 @@ dropped by **Discard the recording early when** is neither.
 
 Recordings default to your Windows Videos folder under `Ballest`, in a folder for each map, with their re-encodes beside them:
 
-- Source: `Ballest_[map]_[time]_[player]_Src00_SW_PYW.mkv`
+- Source: `Ballest_[map]_[time]_[player]_Src00_SW_PYW.mkv`. A clip has `_Clip` after the player's name; if you reset, its time is
+  how far the run got.
 - Re-encodes: `Ballest_[map]_[time]_[player]_Enc01_HW_AV1.mp4`, then `Enc02`, `Enc03` and so on, one number for each re-encode of
   that run. A deleted one's number isn't used again. One cut into parts ends in `_Part1`, `_Part2`...
 

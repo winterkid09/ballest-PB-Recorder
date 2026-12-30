@@ -339,8 +339,10 @@ void Update(float dt)
         }
     }
     SyncRecorderState();
+    PollClipKey();
 
     FollowMenu();
+    if (!open || shownView != settingsView) StopListening();
     if (footer.Clicked()) open = !open;
     if (closeButton.Clicked())
     {
@@ -470,7 +472,7 @@ void FollowMenu()
         open = !open;
         minimized = !open;
     }
-    if (!open || Plugins::ManagerShown()) return;
+    if (!open || clipListening || Plugins::ManagerShown()) return;      // (the key about to be bound may be a controller's)
     if (Race::OnTrack() ? BackToGame() : ClickedBeside()) CollapseMenu();
 }
 

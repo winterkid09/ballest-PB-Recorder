@@ -353,9 +353,12 @@ void AddHistoryCard(Source@ source, const array<uint>@ reencodes)
     controls.AddText("|", 17).SetGapBefore(8);
     controls.AddText(DateText(source.recorded), 14).SetGapBefore(8);
     controls.AddSpace(0);
-    UI::Text@ time = controls.AddText(RunTime(source.seconds), 15);
+    const bool clip = Recording::HistoryClip(source.id);
+    // (only a clip can be of a run that never finished)
+    UI::Text@ time = controls.AddText(clip && source.seconds <= 0 ? "Unfinished" : RunTime(source.seconds), 15);
     if (HasMoreDigits(source.seconds)) time.SetTooltip(Recording::TimeText(source.seconds, true));
     const string achievement = Recording::HistoryAchievement(source.id);
+    if (clip) AddAchievementIcon("clip", kHistoryIcon);
     if (kKeepKeys.find(achievement) >= 0) AddAchievementIcon(WithPlace(achievement, Recording::HistoryRank(source.id)), kHistoryIcon);
     controls.NewRow();
     const string sourceName = "source recording", reencodeName = "re-encode";

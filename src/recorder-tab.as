@@ -602,6 +602,7 @@ void BuildRecorderTab()
     @saveIcon = AddAchievementIcon(kSaveKeys[saveAt], 24);
     saveIcon.SetHeightOf(saveBox);
     controls.NewRow();
+    BuildClipRow();
 
     controls.AddLine();
     controls.NewRow();
@@ -693,6 +694,7 @@ void UpdateRecorderTab(float dt)
         Changed();
     }
 
+    UpdateClipRow();
     UpdateKeepSourceOptions();
     UpdateStopOptions(dt);
 }
