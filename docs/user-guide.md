@@ -221,12 +221,18 @@ too small for even the lowest quality in the Quality Range.
 ### Map intro
 
 **Map intro** (this plugin's page in the plugin manager, on by default): every re-encode opens with a card that shows the
-map's preview picture, blurred, with its name (top left), your Steam avatar and name (bottom left), the run's
+map's preview picture, blurred, with its name (top left), the date of the run (top right, as 2026-12-28), your Steam avatar and name (bottom left), the run's
 achievement with its icon and time (beside you, or above you when it would meet the maker) and the map's maker (bottom right),
 all in the game's own font. It fades into the recording from the first moment, picture and sound, and is gone exactly when
 the timer starts, so it adds no time. Long names go on in further lines at the same size. A re-encode cut into parts has the
 card in front of the first. It is gathered as a map loads, so a run recorded while the setting was off, or by an earlier
-version, has no intro. A map without a preview picture gets a plain dark background, and the game's own tracks show no maker.
+version, has no intro. A top 10 run says its place, from "TOP 2" to "TOP 10".
+
+A world record says "World Record", or "Former WR" when it has been beaten by the time the re-encode starts, also by yourself. The
+recorder asks the leaderboard for that each time; without an answer within ten seconds the card keeps "World Record". The date
+and "Former WR" need a run recorded with this version or a later one: a card is made with its recording.
+
+A map without a preview picture gets a plain dark background, and the game's own tracks show no maker.
 
 ## Input overlay
 

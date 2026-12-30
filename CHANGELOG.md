@@ -3,6 +3,17 @@
 What changes for players, newest first. The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the
 versions follow [semantic versioning](https://semver.org).
 
+## [Unreleased]
+
+### Added
+
+- The title card has the date of the run in its upper right corner, as 2026-12-28.
+- The title card says "Former WR" when you re-encode a world record that has been beaten since.
+
+### Changed
+
+- The title card says "TOP 2" to "TOP 10" beside the icon of a top 10 run.
+
 ## [1.0.2] - beta 3
 
 Needs beta 3 of the plugin manager, which the game offers first.
