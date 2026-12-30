@@ -2,6 +2,7 @@
 // best time and the newest one are open, with their source and re-encodes; the others are one row each, which a click opens. history-tab.as makes the rows of an open run.
 const uint kMapRuns = 3;                // the other runs shown at a time under the best one
 const uint kSearchResults = 12;
+const float kRunPadX = 8, kRunPadY = 4; // inside the box round a run
 const float kNavWidth = 52;             // a page number, and what follows it
 const int kDoToggleRun = 20, kDoOlderRuns = 21, kDoNewerRuns = 22, kDoImprove = 24, kDoLock = 25, kDoToggleBest = 26;
 
@@ -95,6 +96,8 @@ uint CardRows(uint map)
     uint rows = 2 + HistoryRows(best, Recording::HistoryReencodes(best.id)) + (others > kMapRuns ? kMapRuns + 1 : others);
     Source newest;
     if (NewestIsOther(runs) && newest.Read(runs[1])) rows += HistoryRows(newest, Recording::HistoryReencodes(newest.id));
+    // (the boxes round the runs: about half a row for each)
+    rows += (2 + (others > kMapRuns ? kMapRuns : others)) / 2;
     return rows < 3 ? 3 : rows;         // its picture
 }
 
@@ -198,10 +201,13 @@ void AddRunState(uint run)
     }
 }
 
-// A run: its time, the icon of what it achieved, when it was, and at the right edge the chevron that opens or closes it. Its
-// files follow when open.
-void AddCardRun(CardRun@ run)
+// A run, in a box of its own: its time, the icon of what it achieved, when it was, and at the right edge the chevron that opens or
+// closes it. Its files follow when open. Every other box on a card is a little darker.
+void AddCardRun(CardRun@ run, bool darker)
 {
+    const int box = controls.StartBox();
+    controls.SetCardStyle(box, 0, 0, 0, darker ? 0.22f : 0.0f, kRunPadX, kRunPadY);
+    controls.SetCardFrame(box, 0, 0, 1, 1, 1, 0.3f);
     UI::Text@ time = controls.AddText(RunTimeText(run.source), 15);
     if (HasMoreDigits(run.source.seconds)) time.SetTooltip(Recording::TimeText(run.source.seconds, true));
     AddRunIcon(run.source);
@@ -210,8 +216,10 @@ void AddCardRun(CardRun@ run)
     if (!run.open) AddRunState(run.source.id);
     AddHistoryIcon(run.open ? "host:pm-chev.png" : "host:pm-chev-right.png", run.open ? "Hide this run's files" : "Show this run's files",
                    run.starts ? kDoToggleBest : kDoToggleRun, run.source.id);
+    historyButtons[historyButtons.length() - 1].button.SetBackground(0, 0, 0, 0);     // (no box: those are the arrows that turn pages)
     controls.NewRow();
     if (run.open) AddRunRows(run.source, run.reencodes);
+    controls.EndBox();
 }
 
 string DailyText(const string &in day)
@@ -251,7 +259,7 @@ void AddMapCard(MapCard@ map)
     improve.enabled = known;
     improve.SetTooltip(ImproveHint(daily, known));
     controls.NewRow();
-    AddCardRun(map.shown[0]);
+    AddCardRun(map.shown[0], false);
     const uint others = map.runs.length() - 1;
     if (others > kMapRuns)
     {
@@ -266,7 +274,7 @@ void AddMapCard(MapCard@ map)
         AddHistoryIcon("host:pm-chev-right.png", "Older runs", kDoOlderRuns, best.id, last < others);
         controls.NewRow();
     }
-    for (uint i = 1; i < map.shown.length(); i++) AddCardRun(map.shown[i]);
+    for (uint i = 1; i < map.shown.length(); i++) AddCardRun(map.shown[i], i % 2 == 1);
     controls.EndCard();
 }
 

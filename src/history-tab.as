@@ -250,7 +250,7 @@ bool StillNeeded(const array<uint>@ reencodes)
     return false;
 }
 
-// A square button with a picture: "folder", "trash", "plus", "lock", "play" or "pause", or a picture's path.
+// A square button with a picture: "folder", "trash", "plus", "lock", "unlock", "play" or "pause", or a picture's path.
 void AddHistoryIcon(const string &in icon, const string &in tooltip, int action, uint id, bool enabled = true)
 {
     HistoryButton entry;
@@ -343,7 +343,7 @@ string WithPlace(const string &in achievement, int rank)
 bool AddLock(uint id, const string &in what)
 {
     const bool locked = Recording::HistoryLocked(id);
-    AddHistoryIcon("lock", locked ? "Locked. Click to unlock this " + what + "." : "Lock this " + what + ", so that it can't be deleted or cancelled",
+    AddHistoryIcon(locked ? "lock" : "unlock", locked ? "Locked. Click to unlock this " + what + "." : "Lock this " + what + ", so that it can't be deleted or cancelled",
                    kDoLock, id);
     UI::Button@ button = historyButtons[historyButtons.length() - 1].button;
     if (locked) button.SetTextColor(kWarningR, kWarningG, kWarningB, 1);

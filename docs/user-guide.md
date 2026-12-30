@@ -286,7 +286,7 @@ until a picture is on screen, so choose another option if the game feels slower 
 It is kept across game starts, for the last 200 recordings.
 
 - Your best run on the map is open, with its source recording and the re-encodes made from it. So is the last one, when it isn't the best:
-  a clip, for example. The others are one line each: the chevron at the right of a run opens or closes it. Opening another run closes it too. With more than three other runs, the chevrons above them show older and newer ones.
+  a clip, for example. Each run has a box of its own with its files. The others are one line each: the chevron at the right of a run opens or closes it. Opening another run closes it too. With more than three other runs, the chevrons above them show older and newer ones.
 - At the top right of a card is your place on the map's leaderboard, such as **#37 of 1,204**. It is looked up again every few
   minutes and after a new PB. Maps without a leaderboard show nothing there.
 - Each Daily challenge has a card of its own, with the calendar icon and its date (UTC). Its best run and your place are those of that
@@ -303,7 +303,7 @@ It is kept across game starts, for the last 200 recordings.
   cancelled**, on the same page, it is deleted instead, whatever its size. A locked source, one you saved from memory and one that another
   re-encode still needs always stay.
 - The **lock** beside a source or re-encode keeps it: it can't be deleted, its re-encode can't be cancelled, and a new PB doesn't cancel it. A locked source is
-  not deleted after its re-encode either. Yellow is locked; click it again to unlock.
+  not deleted after its re-encode either. A closed yellow padlock is locked, an open grey one isn't; click it to switch.
 - Each run shows the icon of the best thing it achieved, as in **Discard source recording when**, its time and the date. The picture is the best run's title card (the [map intro](#map-intro), also when that is off). A run in the top 10 has its place, **#2** to **#10**. A run without a card shows its first frame.
 - Hold the mouse over the picture to play about 30 frames from the whole run. They are made in the background the first time the
   run is listed, never during a race, so they can take a moment.
