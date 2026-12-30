@@ -31,6 +31,8 @@ bool pageTyping = false;
 array<MapSpot@> mapSpots;               // the places on the leaderboard on the page
 uint mapFound = 0;                      // a run on the map the search jumped to: its card has a frame
 bool mapStarting = false;               // the last "Play again" isn't in its map yet
+uint mapAsked = 0, mapFailed = 0;       // the run it was for, and the one whose map could not be opened (its button is red)
+string mapProblem;                      // why
 
 class SearchResult
 {
@@ -265,6 +267,12 @@ void AddMapCard(MapCard@ map)
     UI::Button@ improve = historyButtons[historyButtons.length() - 1].button;
     improve.enabled = known;
     improve.SetTooltip(ImproveHint(daily, known));
+    if (mapFailed != 0 && map.runs.find(mapFailed) >= 0)
+    {
+        improve.SetTextColor(kErrorR, kErrorG, kErrorB, 1);
+        improve.SetBackground(0.0644f, 0.0222f, 0.0291f, 1);
+        improve.SetTooltip(mapProblem);
+    }
     controls.NewRow();
     AddCardRun(map.shown[0], false);
     const uint others = map.runs.length() - 1;
@@ -331,11 +339,6 @@ void BuildHistory()
     AddSearch();
     cardsFold = controls.StartFold();
     if (historyError.length() > 0) AddProblem(historyError);
-    if (mapStarting)
-    {
-        controls.AddText("Downloading the map...", 13).SetColor(kWarningR, kWarningG, kWarningB, 1);
-        controls.NewRow();
-    }
     for (uint i = pageStarts[historyPage]; i < end; i++)
     {
         MapCard map;
@@ -356,12 +359,26 @@ void BuildHistory()
     historyVersion = version;
 }
 
-// "Play again": into the map, and the menu out of the way as soon as the game opens it. One that has to be downloaded first says so.
+// "Play again": into the map, and the menu out of the way as soon as the game opens it. One that has to be downloaded first takes a
+// while. When it can't be opened the button turns red, and the log says why.
 void Improve(uint run)
 {
-    mapStarting = Recording::PlayMap(run, historyError);
+    string problem;
+    mapAsked = run;
+    mapFailed = 0;
+    mapStarting = Recording::PlayMap(run, problem);
+    if (!mapStarting) FailImprove(problem);
     // (the player is on it already: what is said there is about an earlier one)
-    if (mapStarting && Tracks::OpenState().findFirst("error") == 0) EndImprove();
+    else if (Tracks::OpenState().findFirst("error") == 0) EndImprove();
+}
+
+void FailImprove(const string &in problem)
+{
+    mapStarting = false;
+    mapFailed = mapAsked;
+    mapProblem = problem;
+    Source source;
+    Log::Error("Play again: " + (source.Read(mapAsked) ? source.map + ": " : "") + problem);
 }
 
 void EndImprove()
@@ -381,8 +398,7 @@ void FollowImprove()
         EndImprove();
         return;
     }
-    mapStarting = false;
-    historyError = "The map could not be opened: " + now.substr(7);
+    FailImprove("The map could not be opened: " + now.substr(7));
     if (shownView == historyView) BuildHistory();
 }
 

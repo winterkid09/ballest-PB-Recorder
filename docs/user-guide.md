@@ -291,7 +291,8 @@ It is kept across game starts, for the last 200 recordings.
   minutes and after a new PB. Maps without a leaderboard show nothing there.
 - Each Daily challenge has a card of its own, with the calendar icon and its date (UTC). Its best run and your place are those of that
   Daily (**Final ranking** once it is over), and the map's own card leaves its runs out.
-- **Play again** starts the map. One you don't have any more is downloaded first. It is greyed out for runs of an earlier version while it isn't known which
+- **Play again** starts the map. One you don't have any more is downloaded first. When that fails the button turns red, and the **Debug** tab's log
+  says why. It is greyed out for runs of an earlier version while it isn't known which
   map they are on: that is found by your best time on it, or when you enter the map again. Today's Daily is started from the game's menu;
   for one that is over, **Play again** starts its map as usual.
 - At the right of the search bar are the pages: the chevrons go to the previous and next one, or type a page number and press Enter.
