@@ -185,21 +185,24 @@ void MigrateReencodeSettings()
         Settings::Set(reencodeDuringGameplayIndex, old == "throttle" ? kSlowDownChoice : "Pause re-encoder");
 }
 
-// "Start recorder at game launch": the same as turning the recorder on, once, as the plugin loads. SyncRecorderState
-// does the rest when a map is entered; disabling the recorder afterwards lasts until the next launch.
-void EnableAtLaunch()
+// "Start recorder at game launch" decides whether the recorder is on when the game starts, however it was left.
+// SyncRecorderState does the rest when a map is entered; the switch in the menu then counts until the next launch. Once a
+// map has been open (the game starts with number 1) this is no launch: the plugin was updated or turned on again, and the
+// recorder stays as it was.
+void SetAtLaunch()
 {
-    if (!StartAtLaunch || RecorderEnabled) return;
-    if (recorderEnabledIndex >= 0) Settings::Set(recorderEnabledIndex, "true");
-    else RecorderEnabled = true;
-    Log::Info("Recorder: enabled at game launch (will start once you're in a map)");
+    if (Host::MapNumber() > 1 || RecorderEnabled == StartAtLaunch) return;
+    if (recorderEnabledIndex >= 0) Settings::Set(recorderEnabledIndex, StartAtLaunch ? "true" : "false");
+    else RecorderEnabled = StartAtLaunch;
+    Log::Info(StartAtLaunch ? "Recorder: enabled at game launch (will start once you're in a map)"
+                            : "Recorder: off at game launch (Start recorder at game launch is off)");
 }
 
 void Main()
 {
     FindOwnSettings();
     MigrateReencodeSettings();
-    EnableAtLaunch();
+    SetAtLaunch();
     // A folder saved before it became a plugin setting (only present when explicitly changed away from its old
     // default); Storage::Has does not exist, so a sentinel default tells "never set" from "set".
     string storedFolder = Storage::Get("folder", "\x01");

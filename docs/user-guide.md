@@ -14,15 +14,15 @@ Everything PB Recorder does, tab by tab. For installing it and a first recording
 ## Turning the recorder on
 
 Open **PB recorder** in the footer (or put it away with the button at the window's top right). The switch at the bottom right of every
-tab turns the recorder on (green, **Active**) and off (red, **Inactive**). It keeps its position when the game closes. Active, the
+tab turns the recorder on (green, **Active**) and off (red, **Inactive**). Active, the
 recorder starts when you enter a map, stops the moment you return to the main menu and goes on again on the next map. Stopping,
 whether with the switch or by leaving the map, discards an unfinished attempt. A re-encode already queued or running carries on.
 Turn it on, wait until **Recorder** under **Debug** says it is waiting for the next attempt, then restart the attempt. A run already
 underway is not partially recorded.
 
-To have the recorder enabled at every game start, turn on **Start recorder at game launch** (off by default) on this
-plugin's page in the plugin manager's settings (footer, **plugins**, then the cog). Disabling the recorder in the window then
-lasts until the next launch.
+The recorder is off each time the game starts, also when you left it on. To have it on at every start, turn on
+**Start recorder at game launch** on this plugin's page in the plugin manager's settings (footer, **plugins**, then the cog).
+What you do with the switch lasts until the next launch.
 
 **The menu and its bar**: the strip along the menu's top shows the recorder's status (its icon and "ready", "recording" and so
 on). The arrow beside it collapses the menu to a small bar with just the status, which sits above the game's timer while you
@@ -329,6 +329,9 @@ directly into the output folder. When you switch it on or off, a question asks w
 there. **Move files** takes them out of their map folders, or back into them, and removes map folders that end up empty;
 **Leave them** only changes where new files go. Files of a run that is still being re-encoded follow when that is done, and a
 file that another program has open moves when the game next starts. Recordings in an output folder you used earlier stay there.
+
+A new map folder opens in File Explorer's **Details** view, sorted by name. Folders you already have keep their view, and so
+does one you change yourself.
 
 An empty or relative output path (the **Output folder** setting) is resolved beneath that default folder.
 

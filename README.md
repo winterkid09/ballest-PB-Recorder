@@ -80,7 +80,7 @@ then the cog):
 | Output folder | `%USERPROFILE%\Videos\Ballest` | Where recordings and re-encodes are saved |
 | Single folder mode | Off | Saves every file directly in the output folder, without a folder for each map |
 | Memory usage ceiling | 90% | How full the PC's memory may get with Auto's buffer (50 to 95) |
-| Start recorder at game launch | Off | Enables the recorder at every start |
+| Start recorder at game launch | Off | Whether the recorder is active when the game starts, however you left it |
 | Re-encode after run | On | Makes a smaller MP4 of every kept recording |
 | Re-encoder behavior during gameplay | Pause re-encoder | Or **Slow down re-encoder**, which goes on during runs |
 | Prefer re-encoding from memory buffer | On | Doesn't write a source to disk if it would be deleted anyway |

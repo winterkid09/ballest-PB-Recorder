@@ -77,7 +77,7 @@ string OutputFolder = kDefaultOutputFolder;
 bool SingleFolderMode = false;
 [Setting name="Memory usage ceiling" min=50 max=95 description="Auto's memory buffer grows until total system memory usage would reach this percentage."]
 int MemoryCeilingPercent = 90;
-[Setting name="Start recorder at game launch" description="Enables the recorder every time the game starts, even if it was disabled when the game last closed. It records once you enter a map. Off: the recorder stays as you last left it."]
+[Setting name="Start recorder at game launch" description="On: the recorder is active every time the game starts, and records once you enter a map. Off: it is inactive until you turn it on in the menu. How you left it when the game last closed makes no difference."]
 bool StartAtLaunch = false;
 [Setting hidden]
 bool RecorderEnabled = false;
