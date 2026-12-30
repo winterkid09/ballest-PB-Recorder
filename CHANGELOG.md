@@ -15,7 +15,7 @@ Needs beta 4 of the plugin manager, which the game offers first.
 - **Slower run's source after a new PB**, in the plugin's settings: keep or delete the source of a slower run whose re-encode a
   new PB cancels, or go by **Discard source recording when** (the default).
 - A lock beside every source and re-encode: a locked one can't be deleted or cancelled, and a new PB doesn't cancel it.
-- **Clip key**, on the **Recorder** tab: a key or controller button that saves the run you are on, PB or not. Nothing discards
+- **Clip keybinding**, on the **Recorder** tab: a key or controller button that saves the run you are on, PB or not. Nothing discards
   that run any more, and its source recording is always kept. Clips have an icon of their own, a pair of scissors.
 - The title card has the date of the run in its upper right corner, as 2026-12-28.
 - The title card of a run in the Daily challenge has a calendar icon before the map's name.

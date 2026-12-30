@@ -56,7 +56,7 @@ videos stay.
 
 ### Save a run that isn't a PB
 
-On the **Recorder** tab, click the button beside **Clip key** and press a key or controller button. Press it during a run, and
+On the **Recorder** tab, click the button beside **Clip keybinding** and press a key or controller button. Press it during a run, and
 that run is saved when you cross the goal or reset.
 
 ### Share videos with a 10 MB limit
@@ -109,7 +109,7 @@ src/
   reencoder-tab.as         the Re-encoder tab and the size prediction
   history-tab.as           the History tab: a run's files, and what its buttons do
   map-cards.as             the History tab's cards, one for each map, and the search
-  clips.as                 the clip key
+  clips.as                 the clip keybinding
   recorder-sections.as     the Recorder tab's sections: sources to discard, discarding early
   debug-tab.as             the Debug tab
 docs/user-guide.md         every option in detail

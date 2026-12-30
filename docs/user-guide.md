@@ -3,7 +3,7 @@
 Everything PB Recorder does, tab by tab. For installing it and a first recording, see the [README](../README.md).
 
 - [Turning the recorder on](#turning-the-recorder-on)
-- [Recorder tab](#recorder-tab): [criteria](#output-criteria), [clip key](#clip-key), [long maps](#long-maps-and-full-drives), [PyroWave](#pyrowave), [memory](#memory), [discarding sources](#discard-source-recording-when), [discarding a run early](#discard-the-recording-early-when)
+- [Recorder tab](#recorder-tab): [criteria](#output-criteria), [clip keybinding](#clip-keybinding), [long maps](#long-maps-and-full-drives), [PyroWave](#pyrowave), [memory](#memory), [discarding sources](#discard-source-recording-when), [discarding a run early](#discard-the-recording-early-when)
 - [Re-encoder tab](#re-encoder-tab): [during a run](#re-encoding-during-a-run), [how the size is met](#how-the-file-size-is-met), [map intro](#map-intro)
 - [Input overlay](#input-overlay)
 - [History tab](#history-tab)
@@ -72,9 +72,9 @@ PB all mean that leaderboard: for the output criteria, for **The timer passes** 
 your best time in that Daily, so a run can be saved there that is slower than your best on the map. When your time in the
 Daily can't be read, a run counts as a PB. The medals are the map's.
 
-### Clip key
+### Clip keybinding
 
-A key or controller button that keeps the run you are on, for a moment worth showing. Click the button beside **Clip key** and
+A key or controller button that keeps the run you are on, for a moment worth showing. Click the button beside **Clip keybinding** and
 press the one you want (Escape or a click leaves it as it was). The **x** takes it away. None is set at first. The game sees the
 key too, so pick one it doesn't use.
 
