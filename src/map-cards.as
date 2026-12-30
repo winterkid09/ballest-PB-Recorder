@@ -232,10 +232,11 @@ string DailyText(const string &in day)
     return "Daily " + day;
 }
 
-string ImproveHint(const string &in daily, bool known)
+string ImproveHint(const string &in daily, bool known, bool running)
 {
-    if (daily != "") return known ? "Starts this map as usual. The time won't count for this Daily." : "Start today's Daily from the game's menu";
-    return known ? "Start this map" : "It isn't known yet which map this is. Enter it once.";
+    if (!known) return "It isn't known yet which map this is. Enter it once.";
+    if (running) return "Start today's Daily";
+    return daily != "" ? "This Daily is over. Starts its map as usual." : "Start this map";
 }
 
 void AddMapCard(MapCard@ map)
@@ -258,15 +259,14 @@ void AddMapCard(MapCard@ map)
     @spot.text = controls.AddText("", 15);
     spot.text.SetTooltip(daily == "" ? "Your place on the leaderboard" : "Your place on this Daily's leaderboard");
     spot.run = best.id;
-    // (a Daily's map can be started from here once it is over)
-    const bool known = Recording::CanPlayMap(best.id);
-    spot.label = daily != "" && known ? "Final ranking: " : "Current ranking: ";
+    const bool known = Recording::CanPlayMap(best.id), running = daily != "" && Recording::DailyOn(best.id);
+    spot.label = daily != "" && !running ? "Final ranking: " : "Current ranking: ";
     ShowSpot(spot);
     mapSpots.insertLast(spot);
     AddHistoryButton("Play again", kDoImprove, best.id);
     UI::Button@ improve = historyButtons[historyButtons.length() - 1].button;
     improve.enabled = known;
-    improve.SetTooltip(ImproveHint(daily, known));
+    improve.SetTooltip(ImproveHint(daily, known, running));
     if (mapFailed != 0 && map.runs.find(mapFailed) >= 0)
     {
         improve.SetTextColor(kErrorR, kErrorG, kErrorB, 1);
@@ -398,7 +398,7 @@ void FollowImprove()
         EndImprove();
         return;
     }
-    FailImprove("The map could not be opened: " + now.substr(7));
+    FailImprove("Could not be opened: " + now.substr(7));
     if (shownView == historyView) BuildHistory();
 }
 

@@ -293,8 +293,9 @@ It is kept across game starts, for the last 200 recordings.
   Daily (**Final ranking** once it is over), and the map's own card leaves its runs out.
 - **Play again** starts the map. One you don't have any more is downloaded first. When that fails the button turns red, and the **Debug** tab's log
   says why. It is greyed out for runs of an earlier version while it isn't known which
-  map they are on: that is found by your best time on it, or when you enter the map again. Today's Daily is started from the game's menu;
-  for one that is over, **Play again** starts its map as usual.
+  map they are on: that is found by your best time on it, or when you enter the map again. On
+  today's Daily it starts the Daily itself, as the game's own button does; from a map, the game goes to its main menu first. Once the
+  Daily is over it starts the map as usual.
 - At the right of the search bar are the pages: the chevrons go to the previous and next one, or type a page number and press Enter.
 - The bar at the top searches your maps by name: click it and type. Click a map, or press Enter for the first, to go to its card.
 - When you set a new PB, the unfinished re-encodes of your slower runs on that map are cancelled, so only the best one is made.
