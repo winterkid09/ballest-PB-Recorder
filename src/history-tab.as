@@ -11,7 +11,7 @@ const float kHistoryLabelWidth = 80;    // "Source:" and "Re-enc:", so what foll
 const uint kHistoryTitleLength = 48;    // characters of a map's name shown
 const float kHistoryIcon = 24, kHistoryTrash = 28;    // (as tall as the buttons beside it)
 const int kDoShowFolder = 0, kDoSaveSource = 1, kDoAgain = 2, kDoRetry = 4, kDoOlder = 5, kDoNewer = 6;
-const int kDoAskDelete = 7, kDoDeleteSource = 8, kDoDeleteReencode = 9, kDoKeep = 10, kDoSwitch = 11, kDoCancel = 12;
+const int kDoAskDelete = 7, kDoDeleteSource = 8, kDoDeleteReencode = 9, kDoKeep = 10, kDoSwitch = 11, kDoCancel = 12, kDoPause = 13;
 
 class HistoryButton
 {
@@ -37,7 +37,7 @@ uint historyNext = 0;                       // where the next one would
 uint historyVersion = 0;
 int historyBottom = -1;                     // its row in bottomRows, the last there
 float sinceProgress = 0;
-uint historyDelete = 0;                     // the source or re-encode whose deletion is being asked about
+uint historyDelete = 0;                     // the source or re-encode whose deletion, or cancelling, is being asked about
 string historyError;                        // why the last thing asked for could not be done
 
 // The host's result for a recording, as HistorySource gives it.
@@ -143,6 +143,11 @@ string ReencodeStateText(uint id, const string &in state)
 {
     if (state == "queued") return "Queued";
     if (state == "paused") return "Paused until the run ends";
+    if (state == "stopped")
+    {
+        const int at = Recording::ReencodeStoppedAt(id);
+        return at < 0 ? "Paused" : "Paused " + at + "%";
+    }
     if (state == "finished") return "Finished";
     if (state == "failed") return "Failed";
     uint running = 0;
@@ -225,30 +230,40 @@ bool StillNeeded(const array<uint>@ reencodes)
     return false;
 }
 
-void AddDeleteButton(uint id, const string &in what, bool needed)
+// A square button with a picture: "trash", "plus", "play" or "pause".
+void AddHistoryIcon(const string &in icon, const string &in tooltip, int action, uint id, bool enabled = true)
 {
     HistoryButton entry;
-    @entry.button = controls.AddIconButton("trash");
+    @entry.button = controls.AddIconButton(icon);
     entry.button.SetSize(kHistoryTrash, kHistoryTrash);
     entry.button.SetIconFill(true);
     entry.button.SetIconInset(5);
-    entry.button.SetTooltip(needed ? "A re-encode still needs this " + what : "Delete this " + what);
-    entry.button.enabled = !needed;
-    entry.action = kDoAskDelete;
+    entry.button.SetTooltip(tooltip);
+    entry.button.enabled = enabled;
+    entry.action = action;
     entry.id = id;
     historyButtons.insertLast(entry);
 }
 
-// The question a trash can asks before its file goes for good. `action` is what the answer "Delete" does.
-void AddDeleteQuestion(uint id, const string &in what, int action, bool last)
+void AddDeleteButton(uint id, const string &in what, bool needed)
+{
+    AddHistoryIcon("trash", needed ? "A re-encode still needs this " + what : "Delete this " + what, kDoAskDelete, id, !needed);
+}
+
+// The question a trash can asks before something goes for good. `action` is what `yes` does.
+void AddQuestion(uint id, const string &in question, const string &in yes, int action)
 {
     if (historyDelete != id) return;
-    UI::Text@ text = controls.AddText("Delete this " + what + " for good?" + (last ? " It is the last file of this run." : ""), 14);
-    ColorHistory(text, "lost");
+    ColorHistory(controls.AddText(question, 14), "lost");
     controls.AddSpace(0);
-    AddHistoryButton("Delete", action, id);
+    AddHistoryButton(yes, action, id);
     AddHistoryButton("Keep", kDoKeep, id);
     controls.NewRow();
+}
+
+void AddDeleteQuestion(uint id, const string &in what, int action, bool last)
+{
+    AddQuestion(id, "Delete this " + what + " for good?" + (last ? " It is the last file of this run." : ""), "Delete", action);
 }
 
 // How many of a recording and its re-encodes have a file on disk.
@@ -318,8 +333,9 @@ string WithPlace(const string &in achievement, int rank)
     return achievement == "top10" && rank >= 2 && rank <= 10 ? achievement + "-" + rank : achievement;
 }
 
-// One recording and its re-encodes, beside its title card. "Show in folder" is on the recording's own row, "New re-encode"
-// on the first row under it, and a trash can at the end of every row with a file.
+// One recording and its re-encodes, beside its title card. "Show in folder" is on the recording's own row, the plus for a new
+// re-encode on the first row under it, and a trash can at the end of every row with a file or a re-encode still to be made. The
+// one under way has a pause button where the others have the one that starts them.
 void AddHistoryCard(Source@ source, const array<uint>@ reencodes)
 {
     HistoryPicture picture;
@@ -344,7 +360,8 @@ void AddHistoryCard(Source@ source, const array<uint>@ reencodes)
     controls.NewRow();
     if (source.state == "disk") AddDeleteQuestion(source.id, sourceName, kDoDeleteSource, withFiles == 1);
     if (source.error.length() > 0) AddProblem(source.error);
-    bool again = source.Available();        // "New re-encode" is still to be placed
+    bool again = source.Available();        // the plus is still to be placed
+    const string plusTooltip = "New re-encode";
     const array<uint> shown = ShownReencodes(reencodes);
     for (uint i = 0; i < shown.length(); i++)
     {
@@ -363,16 +380,18 @@ void AddHistoryCard(Source@ source, const array<uint>@ reencodes)
             entry.id = shown[i];
             historyProgress.insertLast(entry);
         }
-        if (status == "queued")
-        {
-            if (AnotherRuns(shown[i])) AddHistoryButton("Switch to this", kDoSwitch, shown[i]);
-            AddHistoryButton("Cancel", kDoCancel, shown[i]);
-        }
+        const bool stopped = status == "stopped", waits = stopped || status == "queued", runs = status == "running" || status == "paused";
+        if (waits) AddHistoryIcon("play", stopped ? "Resume this re-encode" : "Start this re-encode now", kDoSwitch, shown[i]);
+        if (runs) AddHistoryIcon("pause", "Pause this re-encode. Queued ones wait too, unless you start one.", kDoPause, shown[i]);
         if (status == "failed" && source.Available()) AddHistoryButton("Try again", kDoRetry, shown[i]);
-        if (again) AddHistoryButton("New re-encode", kDoAgain, source.id);
+        if (again) AddHistoryIcon("plus", plusTooltip, kDoAgain, source.id);
         again = false;
         if (there) AddDeleteButton(shown[i], reencodeName, false);
+        // (Nothing is lost by cancelling one that hasn't begun.)
+        else if (waits) AddHistoryIcon("trash", "Cancel this re-encode", stopped ? kDoAskDelete : kDoCancel, shown[i]);
+        else if (runs) AddHistoryIcon("trash", "Pause this re-encode to cancel it", kDoAskDelete, shown[i], false);
         controls.NewRow();
+        if (stopped) AddQuestion(shown[i], "Cancel this re-encode? What it has done so far is lost.", "Cancel it", kDoCancel);
         if (there) AddDeleteQuestion(shown[i], reencodeName, kDoDeleteReencode, withFiles == 1);
         if (problem.length() > 0 && problem != source.error) AddProblem(problem);
     }
@@ -383,7 +402,7 @@ void AddHistoryCard(Source@ source, const array<uint>@ reencodes)
         label.SetColor(0.6f, 0.6f, 0.6f, 1.0f);
         controls.AddText("None yet", 13).SetColor(0.6f, 0.6f, 0.6f, 1.0f);
         controls.AddSpace(0);
-        AddHistoryButton("New re-encode", kDoAgain, source.id);
+        AddHistoryIcon("plus", plusTooltip, kDoAgain, source.id);
         controls.NewRow();
     }
     controls.EndCard();
@@ -467,7 +486,7 @@ void UpdateHistory(float dt)
         id = historyButtons[i].id;
         // Until the list says how it went, a second click must not ask again.
         if (action == kDoSaveSource || action == kDoRetry || action == kDoDeleteSource || action == kDoDeleteReencode
-            || action == kDoSwitch || action == kDoCancel) historyButtons[i].button.enabled = false;
+            || action == kDoSwitch || action == kDoCancel || action == kDoPause) historyButtons[i].button.enabled = false;
     }
     if (action >= 0)
     {
@@ -480,6 +499,7 @@ void UpdateHistory(float dt)
     else if (action == kDoDeleteSource) Recording::DeleteSource(id, historyError);
     else if (action == kDoSwitch) Recording::SwitchToReencode(id, historyError);
     else if (action == kDoCancel) Recording::CancelReencode(id, historyError);
+    else if (action == kDoPause) Recording::PauseReencode(id, historyError);
     else if (action == kDoDeleteReencode) Recording::DeleteReencode(id, historyError);
     else if (action == kDoOlder) historyStarts.insertLast(historyNext);
     else if (action == kDoNewer) historyStarts.removeLast();
@@ -504,7 +524,7 @@ void UpdateHistory(float dt)
     }
 }
 
-// What the form's button does: while another re-encode is under way (or paused for a run) the new one waits behind it.
+// What the form's button does: while another re-encode is under way (or paused) the new one waits behind it.
 string AgainStartText(bool waits)
 {
     return waits ? "Add to queue" : "Start re-encode";
@@ -617,7 +637,7 @@ void UpdateAgainForm()
         againShown = text;
         againPreview.text = text;
     }
-    const string start = AgainStartText(AnotherRuns(0));        // it can start or finish while the form is open
+    const string start = AgainStartText(AnotherRuns(0) || Recording::ReencodesPaused());      // it can start or finish while the form is open
     if (start != againStartShown)
     {
         againStartShown = start;

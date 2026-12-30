@@ -126,7 +126,7 @@ Top 10 and 100 GB for WR.
 
 - A more impressive run never has a smaller size than a less impressive one: raising one raises those after it, and lowering
   one stops at the size before it.
-- Nothing is deleted without a successful re-encode, and **New re-encode** in the History tab keeps the source.
+- Nothing is deleted without a successful re-encode, and a new re-encode (**+**) in the History tab keeps the source.
 - A source is deleted only if both the sizes when the run was saved and those when its re-encode ends allow it.
 - A run whose place on the leaderboard could not be read counts as WR.
 
@@ -164,7 +164,7 @@ changing it by hand unchecks Auto.
   recording above that is limited to it; a lower one is never raised).
   Auto too goes lower for a long run: once the run is over and its length known, the frame rate goes down to 60 and then
   the resolution to 900p and 720p, only as far as it takes to fit one file of **Max file size** at the quality range's
-  minimum. A run too long for 720p60 is cut into files at that. **New re-encode** in the History tab uses exactly what you pick.
+  minimum. A run too long for 720p60 is cut into files at that. A new re-encode (**+**) in the History tab uses exactly what you pick.
 - **Audio bitrate**: the options up to the recording's. Auto: the recording's.
 - **Output codec**: (GPU) H.264, (CPU) H.264, (GPU) H.265, (GPU) AV1 or (CPU) AV1.
   Auto: (CPU) AV1, which needs about half the bits of (GPU) AV1 for the same quality but takes longer, often more than
@@ -256,16 +256,19 @@ It is kept across game starts, for the last 200 recordings.
 - **Show in folder** opens the folder the run's files are in.
 - The **trash can** beside a source or re-encode deletes its file for good, after asking once. A source's is off while a
   re-encode still needs it. When the last file of a run is gone, the run leaves the list.
-- Re-encodes are made one at a time. **Switch to this** on a queued one starts it now: the one under way goes back in the
-  queue right behind it, and goes on from the parts and tries it had finished. **Cancel** takes a queued one out of the
-  queue. Its source recording is kept.
-- **New re-encode** makes another re-encode with other settings, while the source is on disk or in memory. Its button says
-  **Add to queue** instead of **Start re-encode** while another one is under way: the new one waits its turn. The source is
+- Re-encodes are made one at a time. The pause button on the one under way stops it where it is, and queued ones wait with it.
+- The play button resumes a paused re-encode, or starts a queued one now. The one it takes the turn from is paused, and goes on
+  by itself afterwards; one you paused yourself waits until you press play, also after you restart the game.
+- A paused re-encode keeps what it needs in memory. If you close the game, or memory runs short, the file it was making is
+  started over, and only finished parts and tries are kept.
+- The trash can on a queued or paused re-encode cancels it. Its source recording is kept.
+- The plus button (**+**) makes another re-encode with other settings, while the source is on disk or in memory. Its button says
+  **Add to queue** instead of **Start re-encode** while another one is under way or paused: the new one waits its turn. The source is
   kept, unless an earlier re-encode still waiting was set to delete it: it is deleted after the last one.
 - **Save source to disk** is there for a source that is only in memory (**Prefer re-encoding from memory buffer**).
   Once it is saved the game can be closed, and the re-encode is done at the next start. The saved source is kept, whatever
   **Discard source recording when** says, until you delete it here.
-- Each **re-encode** is queued, in progress (with how far it is), paused until the run ends, finished or failed (with the
+- Each **re-encode** is queued, in progress (with how far it is), paused (with how far it was), paused until the run ends, finished or failed (with the
   reason, and **Try again** while the source is there).
 
 Re-encodes that were waiting or under way when the game closed go on at the next start. The parts of a split re-encode

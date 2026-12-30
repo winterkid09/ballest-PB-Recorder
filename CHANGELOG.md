@@ -16,6 +16,7 @@ Needs the next beta of the plugin manager.
   overlay is hidden while you play if you have it on. The game's setting is never changed.
 - **Debug** shows the **Last warning** and **Last error** with the time each was logged. A click on one goes to that line in the
   log.
+- **History**: a re-encode can be paused. The play button resumes it where it was, and the trash can cancels it.
 
 ### Changed
 
@@ -23,6 +24,7 @@ Needs the next beta of the plugin manager.
   small bar with only the status and the arrow, just above the game's timer. In a map the menu collapses by itself when you
   click into the game or use a controller. The bar never shows in recordings. A place you dragged the menu or the status to
   before is not kept.
+- **History**: **New re-encode** is a plus button, and **Switch to this** and **Cancel** are a play button and a trash can.
 - The log under **Debug** can show the recorder or the re-encoder by itself. Warnings are yellow and errors red, and **Last
   error** is now called **Current error**.
 - The log says much more: what each attempt is recorded with and is discarded for, how each recording and re-encode ended, and
@@ -31,6 +33,7 @@ Needs the next beta of the plugin manager.
 
 ### Fixed
 
+- Switching to another re-encode started the one under way over. It is now paused, and goes on where it was afterwards.
 - A source recording you saved with **Save source to disk** was still deleted when its re-encode finished, or the re-encode was
   marked failed because it couldn't be. It is now kept.
 - After the recorder lowered its frame rate or resolution it prepared twice, and could miss the next run.
